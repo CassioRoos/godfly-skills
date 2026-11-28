@@ -88,4 +88,4 @@ Keep case IDs, observed results, and rerun steps in the current proof so a futur
 
 ## 9. Graduation
 
-Promote a case only if it found a real defect or protects a costly invariant. Use the smallest check that asserts the specific outcome. Where safe and feasible, show it fails on the broken build and passes on the corrected build; otherwise record what could not be verified. Reuse an existing test if it covers the risk. Propose any new permanent test in the proof; don't edit the project's suite without approval.
+Propose a permanent test only for a reproduced defect or a named high-impact invariant that existing tests do not cover. Use the smallest check that asserts the specific outcome. Where safe and feasible, show it fails on the broken build and passes on the corrected build; otherwise state what could not be verified. A missing check for the current review does not by itself warrant a permanent test. Do not edit the project's suite without approval.
