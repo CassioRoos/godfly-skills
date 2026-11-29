@@ -1,7 +1,7 @@
 # godfly-skills
 
 **7 skills for Claude Code and Codex CLI: two reviewers that demand evidence,
-a BDD method guide, and an ops toolkit that keeps the receipts. Plus the
+a BDD method guide, a session handoff skill, and an ops toolkit that keeps the receipts. Plus the
 operating guide that ties them into a working style.**
 
 Read the code. Challenge the assumption. Run the test. Reach a verdict.
@@ -40,6 +40,7 @@ the next session can pick up the task without archaeological fieldwork.
 | QA a change or PR, prove a UI or API change works, and put the evidence on the PR | [mean-qa](skills/mean-qa/SKILL.md) |
 | Execute an authorized remote, destructive, or security-relevant operation | [safe-ops](skills/safe-ops/SKILL.md) |
 | Keep durable working state for one task | [toolshed](skills/toolshed/SKILL.md) |
+| Prepare a handoff note for the next session or teammate | [session-handoff](skills/session-handoff/SKILL.md) |
 | Discover, write, review, or evolve acceptance scenarios (Given / When / Then) | [bdd](skills/bdd/SKILL.md) |
 
 Morpheus and adversarial-review overlap on purpose for now: both are installed
@@ -155,7 +156,7 @@ mkdir -p ~/.codex/skills
 cp -R godfly-skills/skills/* ~/.codex/skills/
 ```
 
-Both copy commands install the same 6 skill folders. Individual skills can also
+Both copy commands install the same 7 skill folders. Individual skills can also
 be symlinked. Host-specific paths and tool instructions may need adaptation. Tool access and permissions come
 from the host runtime, not from a skill file.
 
