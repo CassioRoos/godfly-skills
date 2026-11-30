@@ -154,7 +154,7 @@ GitHub rejects a PR body or comment over 65,536 characters. `scripts/pr-body.py`
 5. **Link them, then write the body.** Write `pr/links.tsv`, one `<comment number>\t<comment URL>` line per comment, and re-run step 3 with `--links pr/links.tsv`. The comments come out the same; the pointer lines now link them. Then `gh pr edit <n> --body-file pr/body.md`.
 6. **Read it back.** Fetch the body and each comment. Check the verdict line, the case count and that every image URL loads. Report the PR link and the comment links in chat.
 
-A new push to the PR makes the report stale. Re-run the cases on the new head SHA and publish again.
+A new push makes the previous proof stale. For a new review, assess the current head from scratch. Replay earlier cases only if the user explicitly asks. After recording the fresh verdict, the publishing step may read the current PR body to preserve unrelated text and replace the report; it must not use old evidence to determine that verdict.
 
 ## 4. A repo's own QA contract wins on repo facts
 

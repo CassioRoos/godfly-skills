@@ -61,6 +61,8 @@ Rank by what the defect costs: silent money or data loss → wrong value shown l
 
 Before each case, write the expected result and the `Fails if` condition. A case whose outcome you cannot predict is an exploration. Label it. An exploration that "passes" proves nothing.
 
+After mapping acceptance criteria, pick at most one meaningful risk the planned cases miss. If it can be checked safely within the run budget, explore it and record the steps and what you observed. If nothing material is uncovered, don't add a probe. An exploration without an expected result is not a pass.
+
 ## 7. Write cases, not topics
 
 ```markdown
@@ -82,19 +84,8 @@ Before each case, write the expected result and the `Fails if` condition. A case
 
 ## 8. Re-runs
 
-The case list lives in the PR body. A re-run on a new head SHA:
-
-1. reads the previous case list from the PR,
-2. reports each ID as `✅ pass`, `❌ fail`, `➖ not run` or retired (with the reason),
-3. adds new cases only when they attack something new.
-
-Never drop a case silently.
+Keep case IDs, observed results, and rerun steps in the current proof so a future reviewer can use them. Start fresh by default. Read, reuse, or replay a prior review's case list or evidence only if the user explicitly asks. For a requested replay on a new build, keep the original IDs, report each result, and explain any skipped or retired case. Prior evidence does not prove the new build.
 
 ## 9. Graduation
 
-A case becomes a permanent test when it caught something real, or guards an expensive invariant.
-
-1. Show the test failing on the broken code first.
-2. One defect per test.
-3. Assert the specific value, never non-null or a bare 200.
-4. Write it into the project's own suite, in its own conventions.
+Propose a permanent test only for a reproduced defect or a named high-impact invariant that existing tests do not cover. Use the smallest check that asserts the specific outcome. Where safe and feasible, show it fails on the broken build and passes on the corrected build; otherwise state what could not be verified. A missing check for the current review does not by itself warrant a permanent test. Do not edit the project's suite without approval.
