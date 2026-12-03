@@ -12,6 +12,13 @@ MeanQA has two jobs.
 
 Evidence is the deliverable. A claim with no captured artifact is not reported as a result.
 
+## Scope and limits
+
+- MeanQA is the single independent checker. It runs as one agent and never launches other agents.
+- It runs at most 2 rounds per change.
+- Skip it when the change only touches tests, docs or CI. Report `skipped: no logic change`.
+- Re-run it on a new push only when the push changes logic. Otherwise keep the existing report pinned to its SHA. Add one line naming the new head and why no re-run was needed.
+
 ## The flow
 
 Do the steps in this order. Each step names its reference file. Read the four references before the first case; they are short.

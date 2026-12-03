@@ -141,7 +141,7 @@ GitHub rejects a PR body or comment over 65,536 characters. `scripts/pr-body.py`
    ```
 
    Leave out `--images` when the run has no screenshots. The script replaces the text between the markers and keeps the rest of the body. All report text stays in the body. The `####` blocks, evidence then raw output, fill the body in order; the rest go to `pr/comment-02.md`, `pr/comment-03.md`, …, each under the limit, and the body gets a pointer line where they left. A capture too big for one comment is split across several with its code fences and `<details>` re-opened. It replaces local image names with URLs, and the repo path with `<repo root>`. It exits non-zero if any line of the report is missing from the output, or if a local image has no URL.
-4. **Write the comments first.** Update the existing evidence comments in place; create only the missing ones:
+4. **Write the comments first.** Posting PR comments needs the user's go-ahead in the session. Update the existing evidence comments in place; create only the missing ones:
 
    ```bash
    gh api "repos/{owner}/{repo}/issues/<n>/comments" --paginate \
@@ -154,7 +154,7 @@ GitHub rejects a PR body or comment over 65,536 characters. `scripts/pr-body.py`
 5. **Link them, then write the body.** Write `pr/links.tsv`, one `<comment number>\t<comment URL>` line per comment, and re-run step 3 with `--links pr/links.tsv`. The comments come out the same; the pointer lines now link them. Then `gh pr edit <n> --body-file pr/body.md`.
 6. **Read it back.** Fetch the body and each comment. Check the verdict line, the case count and that every image URL loads. Report the PR link and the comment links in chat.
 
-A new push to the PR makes the report stale. Re-run the cases on the new head SHA and publish again.
+Re-run the cases on a new push only when the push changes logic. Then publish again on the new head SHA. Otherwise keep the report pinned to its SHA and add one line naming the new head and why no re-run was needed.
 
 ## 4. A repo's own QA contract wins on repo facts
 
