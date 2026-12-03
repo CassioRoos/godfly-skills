@@ -19,8 +19,8 @@ If the running build is not the head SHA, stop and say so.
 ## 2. Check the harness before the first case
 
 1. **The port is yours.** Before a port-forward, check nothing else listens there (`lsof -iTCP:<port> -sTCP:LISTEN`). After it starts, confirm it bound.
-2. **The identity is right.** In the browser, confirm the logged-in user. Wrong account or logged out: stop and ask.
-3. **Files can be written.** Save one throwaway screenshot and one response into the run directory, then list them. A refused path is found now, not after twenty captures.
+2. **The identity is right.** For a browser-visible change, confirm the logged-in user. Wrong account or logged out: stop and ask.
+3. **Files can be written.** Save one throwaway response into the run directory, then list it. For a browser-visible change, save one throwaway screenshot too. A refused path is found now, not after twenty captures. A backend-only run skips the whole browser branch (the identity check, the screenshot and section 5).
 4. **CI on the head SHA ran what it claims.** Read the step logs, not only the check status. A step that prints "no files matched" or "skipped" passed without testing.
 
 Unreachable host? Triage before retrying. Control plane answers but the cluster does not: network gate, ask the user to connect. Both fail: credentials. Both answer but the named context fails: stale context, refresh it.
@@ -100,12 +100,8 @@ Mark a case `➖ not run` only when it needs something an in-process run cannot 
 
 ## 6. Regression gates
 
-Run the project's own gates on the head SHA: typecheck, lint, unit tests, build, and the tests of the modules that import the changed code. When the host supports subagents, give this to a cheaper-model agent in a separate checkout at the head SHA, never in the working tree another agent edits. Record each gate as a case: command, pass count, exit code, and the log excerpt of any failure. Name pre-existing failures as pre-existing, with the main-branch run that shows them.
+Run the project's own gates yourself on the head SHA: typecheck, lint, unit tests, build, and the tests of the modules that import the changed code. Record each gate as a case: command, pass count, exit code, and the log excerpt of any failure. Name pre-existing failures as pre-existing, with the main-branch run that shows them.
 
 ## 7. After the merge
 
 When the user's process tests after merge (a deploy, a flag flip), add an `After merge` section pinned to the merge SHA and the deployed version. Re-run the must-run cases there, and watch what the merge triggered (deploy, sync, migrations) until it settles.
-
-## 8. Parallel agents
-
-Split cases across agents by ID range, each with its own `cases/` folders. Brief each agent with the safety rules and the one secret key it may read. Merge their rows into one PROOF.md in ID order.
