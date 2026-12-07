@@ -5,7 +5,7 @@
 Resolve each fact in this order: repo config, then discovery, then one specific question. A guessed value tests the wrong thing and returns a confident green.
 
 1. **Target.** A PR, a commit, the current diff, or a flow the user named. For anything but a flow, read the actual diff.
-2. **Head SHA.** Every case is pinned to it. A push after the run makes the report stale: re-run, or mark the report `stale — ran on <old sha>`.
+2. **Head SHA.** Pin every case to the running build. A push makes the old report stale. Mark it `stale — ran on <old sha>`. Do not automatically replay the old cases.
 3. **Environment class.** `local`, `preview`, `staging`, `production`, or `unknown` (treated as production).
 4. **URL.** Read it from the repo: dev scripts, framework config, `.env`, README. Never assume a port. For a PR, find the preview deploy in the checks or bot comments.
 5. **Prove the running build is the head SHA.**
@@ -64,7 +64,9 @@ Screenshots live at the run-directory root, numbered in capture order (`03-appro
 | A staging run | Raw script output, pod log lines with timestamps, and the cleanup done. |
 | Performance | The real query with its real parameters, the data volume, the build. Staging volume is not production proof. |
 
-**Save the whole output before you read it.** Run every command into its case file first, in UTC: `TZ=UTC go test ./pkg/... 2>&1 | tee cases/TC-08/response.txt`. Never pipe through `tail`, `head` or `grep` before saving; a failure cut off that way is lost, and a flaky first run cannot be reproduced. Long output is published whole under Raw output; the evidence block keeps its signal lines (publish.md, rule 3).
+**Save full output before reducing it.** Capture the sanitized raw output, the command's exit status, and a rerun command on disk. Read the assertion result, relevant observed values, and evidence path first. Open more output only if it could change the verdict. Keep the full capture available for reporting.
+
+**Let the assertion decide the case result.** State the expected result for the exact fixture and state before running the check. When the result can be checked mechanically, run a deterministic assertion and use its recorded result. A driver that only prints values has not passed an assertion. If the expectation is ambiguous or the evidence is missing, don't guess.
 
 Curl with timing:
 

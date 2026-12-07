@@ -14,7 +14,7 @@ Evidence is the deliverable. A claim with no captured artifact is not reported a
 
 ## The flow
 
-Do the steps in this order. Each step names its reference file. Read the four references before the first case; they are short.
+Do the steps in order. Always pin the running build and apply the Safety rules. Read only the sections of each reference needed for the current step. For local-only QA, skip PR publishing instructions. A token budget limits optional exploration, not required checks. If a required check cannot run, report it as blocked or not run, never as a pass.
 
 1. **Start the proof.** Create the run directory and PROOF.md before any probe:
 
