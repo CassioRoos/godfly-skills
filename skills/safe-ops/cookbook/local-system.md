@@ -197,8 +197,8 @@ du -sh /tmp/
 # Clean build artifacts (L3)
 # Go
 go clean -cache -testcache
-# Node
-rm -rf node_modules/.cache
+# Node cache size only. Recursive removal requires the L4 preview and approval below.
+du -sh node_modules/.cache
 # Docker
 docker system df
 ```
