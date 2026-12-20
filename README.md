@@ -177,6 +177,11 @@ installations.
 
 ## Validation and evals
 
+Run `sh scripts/validate-skills.sh` to check every skill's frontmatter before
+publishing. It uses Codex's bundled Skill Creator validator and Python 3 with
+PyYAML. Set `SKILL_VALIDATOR` to the path of `quick_validate.py` if it lives
+outside the default Codex home. This check covers metadata only.
+
 Run these helper checks from the cloned `godfly-skills` directory, with Git,
 Python 3, and a POSIX shell available. They use temporary fixtures:
 
