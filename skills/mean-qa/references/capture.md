@@ -23,7 +23,7 @@ If the running build is not the head SHA, stop and say so.
 3. **Files can be written.** Save one throwaway screenshot and one response into the run directory, then list them. A refused path is found now, not after twenty captures.
 4. **CI on the head SHA ran what it claims.** Read the step logs, not only the check status. A step that prints "no files matched" or "skipped" passed without testing.
 
-Unreachable host? Triage before retrying. Control plane answers but the cluster does not: network gate, ask the user to connect. Both fail: credentials. Both answer but the named context fails: stale context, refresh it.
+If the target is unreachable, distinguish a network problem from missing access, a service outage or a stale context using available diagnostics. Report any unresolved prerequisite. Do not infer a credential failure from connectivity alone.
 
 ## 3. The case folder
 
@@ -74,14 +74,14 @@ Curl with timing:
 curl -sS -w '\nHTTP %{http_code} in %{time_total}s\n' -H "Authorization: Bearer $TOKEN" "$BASE/expenses/exp-7f21"
 ```
 
-**No running service is not a reason to skip a case.** When the code can run in-process, drive it there: an HTTP handler through the language's test server (`httptest` in Go, `supertest` in Node, the framework's test client in Python), a service function through its fakes. Do this before you mark a case `➖ not run`.
+**No running service is not a reason to skip a case.** For authorized execution where local test edits are allowed, use an in-process check when feasible: an HTTP handler through the language's test server (`httptest` in Go, `supertest` in Node, the framework's test client in Python), a service function through its fakes. Do this before you mark a case `➖ not run`.
 
 1. Write the probe as a temporary test file next to the code.
 2. Run only that test, and capture the command and the literal output.
 3. Copy the probe source to `cases/<id>/probe.<ext>`.
-4. Delete the probe from the source tree, and confirm `git status` is clean.
+4. Remove only the probe you created. Compare Git status to the pre-run state and preserve unrelated changes.
 
-Mark a case `➖ not run` only when it needs something an in-process run cannot give: real network, a deployed image, another service, production-scale data.
+Record missing prerequisites as blocked. Mark optional skipped cases not run and explain the coverage impact. Never substitute a local result for a deployed check.
 
 **Databases.** Find the schema first; apps often use a named schema, and sibling services reuse table names. Production reads use a read-only transaction, a statement timeout and selective indexed access. Never run an unbounded scan.
 
@@ -102,12 +102,12 @@ Mark a case `➖ not run` only when it needs something an in-process run cannot 
 
 ## 6. Regression gates
 
-Run the project's own gates on the head SHA: typecheck, lint, unit tests, build, and the tests of the modules that import the changed code. When the host supports subagents, give this to a cheaper-model agent in a separate checkout at the head SHA, never in the working tree another agent edits. Record each gate as a case: command, pass count, exit code, and the log excerpt of any failure. Name pre-existing failures as pre-existing, with the main-branch run that shows them.
+Run the project's own gates on the head SHA: typecheck, lint, unit tests, build, and the tests of the modules that import the changed code. Use an isolated checkout if another agent is editing the working tree. Delegate only when authorized. Record each gate as a case: command, pass count, exit code, and the log excerpt of any failure. Name pre-existing failures as pre-existing, with the main-branch run that shows them.
 
 ## 7. After the merge
 
-When the user's process tests after merge (a deploy, a flag flip), add an `After merge` section pinned to the merge SHA and the deployed version. Re-run the must-run cases there, and watch what the merge triggered (deploy, sync, migrations) until it settles.
+When post-merge testing is requested and authorized, add an `After merge` section pinned to the merge SHA and the deployed version. Re-run the must-run cases there, and watch what the merge triggered (deploy, sync, migrations) until it settles.
 
 ## 8. Parallel agents
 
-Split cases across agents by ID range, each with its own `cases/` folders. Brief each agent with the safety rules and the one secret key it may read. Merge their rows into one PROOF.md in ID order.
+When parallel execution is authorized, assign disjoint case IDs and separate `cases/` folders. Give each agent its scope and safety limits. Never share credentials in a brief. Merge their rows into one PROOF.md in ID order.

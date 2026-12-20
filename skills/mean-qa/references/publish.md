@@ -1,10 +1,6 @@
-# Publish — the report, on the PR and on disk
+# Local proof and authorized PR publication
 
-The PR is the record. When the change has a PR, the full report goes in the PR body: every command, request, response, payload, query and screenshot. Overflow goes to numbered PR comments. Nothing is dropped, sampled or summarised away.
-
-The run directory `.proof/<date-time-slug>/` is the working copy. It holds the complete files and makes each case replayable. It is local, so it is never the only copy of a result. A run in a disposable worktree dies with the worktree; the PR keeps it.
-
-With no PR, PROOF.md in the run directory is the report. A user who asks for local-only QA gets local-only QA.
+Keep the complete sanitized report in the run directory. If the workspace is disposable, arrange a permitted persistent destination before its removal. A request to review a PR does not authorize publishing to it.
 
 ## 1. The run directory
 
@@ -15,7 +11,7 @@ With no PR, PROOF.md in the run directory is the report. A user who asks for loc
 
 ## 2. The report
 
-PROOF.md and the PR section are the same text. Keep the markers; the publish script uses them.
+Keep the report markers in PROOF.md for the publishing helper. For an authorized publication, use only approved, sanitized content. If necessary, prepare a separate publication copy and preserve the complete local report.
 
 ````markdown
 <!-- mean-qa:begin -->
@@ -107,10 +103,10 @@ exit=0
 <!-- mean-qa:end -->
 ````
 
-Rules for the report:
+These completeness rules apply to local evidence after sanitization. For a publication copy, include only approved material and disclose any omissions. Planning-only reports list proposed cases and expectations without invented evidence blocks.
 
-1. **Every case gets an evidence block**, passes included. Twelve rows means twelve `####` blocks. Count them.
-2. **Every block carries the literal capture**: the exact command, the full response body, the status and the time; the direct read; console and network for UI steps. Collapse long captures in `<details>`.
+1. **Every executed case gets an evidence block**, passes included. Count them. For blocked or skipped cases, record the reason and the missing coverage.
+2. **Include the sanitized capture** for each executed case. Record the command, response, status, timing and relevant persistence or browser evidence. Label redactions and unavailable channels. Collapse long captures in `<details>`.
 3. **Long output goes to Raw output, whole.** When a command prints more than about 40 lines, the evidence block keeps the signal lines verbatim and in order: requests, responses, assertions, test names, errors, warnings, failures and the exit line. The whole output goes under `### Raw output` as `#### <id> raw output`, linked from the block. Nothing is dropped; it only moves to the end.
 4. **Order the evidence blocks by what a reviewer needs first:** ❌ fail, then ❔ unproven and ⛔ blocked, then the environment closest to production (production, staging, preview, local), then the regression gates. The body fills in this order, so the strongest proof and the screenshots stay in the body.
 5. **Embed every screenshot** at the point it is evidence, healthy screens included. Before and after sit next to each other.
@@ -121,6 +117,10 @@ Rules for the report:
 10. **The deliverable never names this skill or its internal terms.** The reader wants the risk.
 
 ## 3. Put it on the PR
+
+Check that authorization covers the named PR, material to share, uploads and intended body or comment writes. Preview their scope. If it covers only a subset, leave other actions pending. If the approved content cannot fit without unauthorized actions, stop before publishing and explain the gap. A previous unchanged approval remains valid.
+
+Use supported authentication only. Recheck the current head, body and comment ownership before writing. Preserve unrelated content and stop on conflicting edits. If a write fails, inspect partial state before retrying.
 
 GitHub rejects a PR body or comment over 65,536 characters. `scripts/pr-body.py` handles the split and proves nothing was lost.
 

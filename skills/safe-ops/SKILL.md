@@ -1,6 +1,6 @@
 ---
 name: safe-ops
-description: Safely perform authorized remote, destructive or security-relevant operations, including Git push/merge, releases, infrastructure and data mutations, credential changes and bulk cleanup. Not required for routine read-only inspection or ordinary scoped repository edits.
+description: Handle Git pushes and merges, releases, remote writes, credential changes, destructive operations and global Codex edits. Skip routine reads and scoped repository edits.
 ---
 
 # Safe Ops

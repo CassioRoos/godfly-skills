@@ -1,5 +1,7 @@
 # Attack — design cases that find defects
 
+For a plan, describe proposed checks without running them. Only execute probes during an authorized test run.
+
 The job is not to confirm the feature works. It is to find the input, order or failure that makes it lose money, corrupt state, harm someone or lie.
 
 ## 1. Name the harm

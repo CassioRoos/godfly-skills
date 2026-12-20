@@ -11,10 +11,9 @@ runbook for investigation.
    harm before deeper diagnosis. Execute a flag change, rollback, scaling change, or
    job stop only within existing authorization; otherwise name the action and who
    must authorize or perform it. A review request does not authorize production changes.
-2. **Reproduce, or declare blind.** A fix for a bug you cannot reproduce is a guess. Reproduce it in
-   a test, a script, or a controlled request. If you cannot, say "fixing blind" in the first line
-   and name the risk. Never let the word "fixed" appear without a reproduction that went red then
-   green.
+2. **Reproduce the failure** in a test, script or controlled request. If you cannot,
+   state the gap and risk alongside the diagnosis, after any urgent containment.
+   Reserve “fixed” for a reproduction that failed before the change and passed afterward.
 3. **Neutralize the theory.** "Bumping the timeout will fix it" becomes "would a longer timeout
    change the outcome, and what else explains the symptom?". Compare plausible causes
    when the evidence is ambiguous; do not invent alternatives to an established cause.

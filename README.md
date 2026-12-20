@@ -18,7 +18,7 @@ before judging. They steelman your actual position, name what would change the
 verdict, and yield when the evidence goes the other way. A challenge against an
 argument you never made is just noise with confidence.
 
-**Fewer skills, no overlap, no chains.**
+**Seven self-contained skills.**
 This repository used to ship fifteen skills that pointed at each other. In measured
 runs, some of them did no better than the model alone, and overlapping skills
 make the model choose between near-duplicates. The set is now seven, each
@@ -27,7 +27,7 @@ states what the skill is *not* for in plain words instead of routing to a siblin
 
 **Proof has receipts.**
 MeanQA reviews a change for gaps, drives the API, the data and a real browser,
-and puts every command, response and screenshot on the pull request. Safe-ops checks
+and stores sanitized proof locally. Publishing to a pull request requires explicit authorization. Safe-ops checks
 authorization and reads back what changed. Toolshed preserves working state so
 the next session can pick up the task without archaeological fieldwork.
 
@@ -37,7 +37,7 @@ the next session can pick up the task without archaeological fieldwork.
 |---|---|
 | Focused second opinion, decisions, troubleshooting, research, idea evaluation, or a requested deploy watch | [morpheus](skills/morpheus/SKILL.md) |
 | Structured adversarial review: red/blue team, premortem, devil's advocate, alternatives, failure modes (FMEA), assumptions, inversion, PR/incident gate | [adversarial-review](skills/adversarial-review/SKILL.md) |
-| QA a change or PR, prove a UI or API change works, and put the evidence on the PR | [mean-qa](skills/mean-qa/SKILL.md) |
+| Plan or run QA, retain local proof and optionally publish authorized evidence | [mean-qa](skills/mean-qa/SKILL.md) |
 | Execute an authorized remote, destructive, or security-relevant operation | [safe-ops](skills/safe-ops/SKILL.md) |
 | Keep durable working state for one task | [toolshed](skills/toolshed/SKILL.md) |
 | Prepare a handoff note for the next session or teammate | [session-handoff](skills/session-handoff/SKILL.md) |
@@ -64,11 +64,9 @@ It replaces the former standalone lens skills, which are archived.
 
 ## How Morpheus keeps its focus
 
-Morpheus asks when an answer could materially change the result, groups independent
-questions, and follows up as needed. Exhaustive interviewing is explicit-only.
-Its instructions keep each probe tied to an unresolved question, stop investigation
-once the answer is supported and required checks pass, and report blockers when
-further probes add no evidence.
+Morpheus asks about decisions that could change the outcome. It checks the
+evidence, tests counterexamples and reports gaps. Use the [structured handoff](skills/morpheus/references/output-contract.md)
+when a recipient or parser needs stable headings.
 
 For active failures, its [troubleshooting reference](skills/morpheus/references/troubleshooting.md)
 covers containment, reproduction, discriminating tests, and evidence-backed fixes.
@@ -81,8 +79,8 @@ evaluates and does not build. The steps are:
 1. Restate the idea as a falsifiable claim.
 2. Give each assumption one deterministic check.
 3. Measure the payoff ceiling first.
-4. Run the cheapest kill test.
-5. Fix the go/no-go thresholds before any data arrives.
+4. Check for existing evidence that could rule out the idea.
+5. Agree on go/no-go thresholds before running a new experiment.
 
 Building waits for an explicit go. Example: a Redis cache for a query that takes
 4 ms of an 820 ms p99 can win less than 1%. The verdict is to kill the idea or
