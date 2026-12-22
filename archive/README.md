@@ -27,6 +27,13 @@ Archived on 2026-10-03: `assumptions-check`, `competing-hypotheses`, `deep-dive`
 Links inside these folders were adjusted so archived skills still resolve to
 each other. Restore one by moving it back to `skills/` and reviewing its links.
 
+## Toolshed (deleted)
+
+`toolshed` was deleted on 2026-12-22 because it is not in use. It has no copy
+here; its last version is at commit `1f1460e`. The archived `handoff` skill and
+godfly's `verdict-graph.md` still mention it. Remove those mentions if you
+restore either one.
+
 ## UI proof
 
 [ui-proof](ui-proof/SKILL.md) was archived on 2026-11-05. MeanQA now covers it:

@@ -12,7 +12,7 @@ import unittest
 SKILLS = Path(__file__).resolve().parents[2]
 ENV = dict(os.environ, GIT_CONFIG_COUNT="2", GIT_CONFIG_KEY_0="core.hooksPath",
            GIT_CONFIG_VALUE_0="/dev/null", GIT_CONFIG_KEY_1="commit.gpgSign",
-           GIT_CONFIG_VALUE_1="false", TOOLSHED_PR_BODY_CONFIRMED="0")
+           GIT_CONFIG_VALUE_1="false")
 
 
 class Regressions(unittest.TestCase):
