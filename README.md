@@ -48,8 +48,7 @@ while they are compared. Expect one of them to be archived once the comparison
 has evidence behind it.
 
 Retired skills live in [archive/](archive/README.md), outside the installation set.
-That includes godfly, the reviewer this repository is named after. Godfly is
-archived, and Morpheus is the active reviewer that replaces it.
+Morpheus is the active reviewer.
 
 ## Adversarial-review in one paragraph
 
@@ -60,7 +59,7 @@ and a PR / incident-fix gate. Shared rules sit in `SKILL.md`: evidence is someth
 read this session; restating the plan is not evidence; a design promise is not a
 control; never invent a number or a name. Every review ends in the same shape:
 verdict, findings, what I cannot see, minimum bar to proceed, still contested.
-It replaces the former standalone lens skills, which are archived.
+It replaces the former standalone lens skills.
 
 ## How Morpheus keeps its focus
 
@@ -160,20 +159,19 @@ read-only Git and pull request commands.
 This repository no longer ships these skills, but an earlier install may have
 left them on your machine:
 
-- In [archive/](archive/README.md): `assumptions-check`, `competing-hypotheses`,
-  `deep-dive`, `devils-advocate`, `failure-analysis`, `gauntlet`, `godfly`,
-  `handoff`, `premortem-postmortem`, `red-blue-review`, `spec-adr-builder`, and
-  `ui-proof` (merged into mean-qa).
+- In [archive/](archive/README.md): `deep-dive`, `gauntlet`,
+  `premortem-postmortem`, `spec-adr-builder`, and `ui-proof` (merged into
+  mean-qa).
 - Removed: `root-cause`, `evidence-grounding`, `deployment-monitor`,
-  `troubleshooting-investigator`, `incident-validator`, and `toolshed` (last
-  version at commit `1f1460e`).
+  `troubleshooting-investigator`, and `toolshed` (last version at commit
+  `1f1460e`).
 
 The preview lists any that are still installed under "not managed here". Another
 source may have installed a skill with the same name, so check before you retire
 one:
 
 ```bash
-python3 scripts/install.py --apply --retire toolshed --retire godfly
+python3 scripts/install.py --apply --retire toolshed --retire root-cause
 ```
 
 ## Validation and evals
