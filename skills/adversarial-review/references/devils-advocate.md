@@ -39,22 +39,3 @@ The brief is adversarial; the verdict is not. Step out of role and answer:
 3. **Oppose the decision, not the decider** - This is about better outcomes, not scoring points
 4. **Concrete beats abstract** - "This locks us into vendor X's pricing" lands; "this reduces flexibility" doesn't
 5. **End with a path to resolution** - A brief that can't be settled by evidence is just an opinion with formatting
-
-## When This Skill Works Best
-
-- High-stakes decisions with limited reversibility
-- When the room agrees too quickly and nobody has argued the other side
-- When "the alternative" was dismissed without ever being seriously argued
-- "Everyone knows we should do X" moments - especially those
-- Before committing to a vendor, architecture, migration, or strategy
-
-## Warning Signs You Need This
-
-- "It's obviously the right call"
-- "We already decided this" (but nobody remembers the case against)
-- The alternative was rejected in one meeting with no advocate
-- You catch yourself avoiding the strongest counterargument
-
-## The Right Mindset
-
-Devil's advocacy is an act of care, not contrarianism. If the decision is right, it deserves to win against the strongest opposition available - and if it's wrong, better to lose the argument now than the quarter later. The goal is never to kill decisions; it's to make sure the ones that survive deserved to.

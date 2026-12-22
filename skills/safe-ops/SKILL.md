@@ -1,6 +1,6 @@
 ---
 name: safe-ops
-description: Handle Git pushes and merges, releases, remote writes, credential changes, destructive operations and global Codex edits. Skip routine reads and scoped repository edits.
+description: Handle Git pushes and merges, releases, remote writes, credential changes, destructive operations and edits to global Claude Code or Codex setup. Skip routine reads and scoped repository edits.
 ---
 
 # Safe Ops
@@ -23,8 +23,8 @@ named operation, and read back the result. No ritual approval loops.
   An earlier explicit approval of that unchanged preview remains valid.
 - Higher-priority and environment-specific gates still apply, including
   production restrictions and the user's exact-diff approval for global
-  Codex instructions/configuration/skills. Unknown environment = production.
-  Never infer ST/PROD write authorization from local-development permission.
+  Claude Code or Codex instructions, settings and skills. Unknown environment = production.
+  Never infer staging or production write authorization from local-development permission.
 
 ## Risk, proportional ceremony
 
@@ -33,7 +33,7 @@ named operation, and read back the result. No ritual approval loops.
 | L1 | Status, diff, bounded read-only query | Proceed within read-access rules |
 | L2 | Authorized local commit, topic-branch fast-forward push | Short preview, execute, read back |
 | L3 | Shared branch push/merge, PR publication, infrastructure/API writes | Verify named target, effects and existing authorization; ask only if missing |
-| L4 | Force push, hard reset, destructive deletion, schema/data loss | Exact reviewed preview, explicit approval and recovery plan |
+| L4 | Force push, hard reset, destructive deletion, schema/data loss | Exact reviewed preview, explicit approval. State the recovery path, or that there is none; the user may accept no recovery |
 
 A topic push can trigger CI or preview deployment; discover meaningful side
 effects before treating it as L2. "Reversible" does not mean cost-free.

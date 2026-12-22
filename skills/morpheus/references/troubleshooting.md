@@ -17,7 +17,7 @@ runbook for investigation.
 3. **Neutralize the theory.** "Bumping the timeout will fix it" becomes "would a longer timeout
    change the outcome, and what else explains the symptom?". Compare plausible causes
    when the evidence is ambiguous; do not invent alternatives to an established cause.
-4. **Rank by likelihood times cost-to-test, and give each hypothesis one discriminating test.** A
+4. **Put likely causes that are cheap to test first, and give each hypothesis one discriminating test.** A
    discriminating test is one whose result differs depending on which hypothesis is true. "Add more
    logging" is not a test. "Count open connections after 50 requests; pool exhaustion shows growth,
    a slow upstream does not" is.

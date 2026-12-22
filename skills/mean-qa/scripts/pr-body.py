@@ -206,6 +206,8 @@ def main():
         report = handle.read().replace("\r\n", "\n").strip("\n")
     if BEGIN not in report:
         report = BEGIN + "\n" + report + "\n" + END
+    if END not in report:
+        fail(2, "the report has a begin marker but no end marker")
     report = report[report.index(BEGIN):report.index(END) + len(END)]
     if args.root:
         report = report.replace(args.root.rstrip("/"), "<repo root>")

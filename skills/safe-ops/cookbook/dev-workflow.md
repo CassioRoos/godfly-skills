@@ -21,7 +21,8 @@ post-change tests. A commit does not authorize push. No Co-Authored-By trailer.
    uses its intended base; say that the remote ref does not exist yet.
 3. With existing push authorization, push the explicit SHA to the exact ref:
    `git push <remote> <new-sha>:refs/heads/<branch>`.
-   A normal push preserves the non-fast-forward rejection guard.
+   A normal push preserves the non-fast-forward rejection guard. For a new branch,
+   then set tracking: `git branch --set-upstream-to=<remote>/<branch>`.
 4. Read back `git ls-remote <remote> refs/heads/<branch>` and compare the SHA.
    A rejected push is not permission to force, rebase published work or merge
    someone else's changes automatically.

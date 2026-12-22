@@ -89,7 +89,7 @@ exit=0
 - <Things the run could not settle, each with who can answer.>
 
 ### Assumptions
-- <Subagent runs only: assumptions that could change the verdict.>
+- <Assumptions that could change the verdict.>
 
 ### Raw output
 
@@ -124,15 +124,19 @@ Use supported authentication only. Recheck the current head, body and comment ow
 
 GitHub rejects a PR body or comment over 65,536 characters. `scripts/pr-body.py` handles the split and proves nothing was lost.
 
-1. **Upload the screenshots.** Use the repo's uploader, or the `gh image` extension with its default sign-in. Never print, extract or paste a session token. Map each file to its URL:
+1. **Fetch the current body:** `cd <run-dir>; mkdir -p pr; gh pr view <n> --json body -q .body > pr/current.md`
+2. **Upload the screenshots.** Open each one first: GitHub has no way to delete an upload. Use the repo's uploader if it has one. Otherwise use `gh pr edit --attach` (gh 2.99.0 or later, write access to the repo, at most 50 files per call and 10 MB per image). It adds the images to the end of the PR body until step 5 replaces it, so continue to step 5 without a pause. Attach each file with its own name as alt text, then read the URLs back:
 
    ```bash
-   cd <run-dir>; mkdir -p pr
-   for f in [0-9]*.png; do printf '%s\t%s\n' "$f" "$(gh image "$f" | sed -n 's/.*(\(http[^)]*\)).*/\1/p')"; done > pr/images.tsv
+   set --; for f in [0-9]*.png; do set -- "$@" --attach "./$f#$f"; done
+   gh pr edit <n> "$@"
+   gh pr view <n> --json body \
+     -q '.body | scan("!\\[([^\\]]+\\.png)\\]\\((https://[^)]+)\\)") | @tsv' > pr/images.tsv
    ```
 
-   If upload is not possible, mark the images `⛔ blocked` in the report and tell the user. Never publish a PR body that links local files.
-2. **Fetch the current body:** `gh pr view <n> --json body -q .body > pr/current.md`
+   Check that `pr/images.tsv` has a line for every file. A failed call can still have uploaded some files: upload only the missing ones. Apart from those added images, the body must still match `pr/current.md`; any other difference is someone else's edit, so stop. If you stop before step 5, put `pr/current.md` back as the body, unless someone else has edited it since.
+
+   If upload is not possible, mark the images `⛔ blocked` in the report and tell the user. Never publish a PR body that links local files, and never print, extract or paste a session token.
 3. **Build the body and the overflow comments:**
 
    ```bash
@@ -154,7 +158,7 @@ GitHub rejects a PR body or comment over 65,536 characters. `scripts/pr-body.py`
 5. **Link them, then write the body.** Write `pr/links.tsv`, one `<comment number>\t<comment URL>` line per comment, and re-run step 3 with `--links pr/links.tsv`. The comments come out the same; the pointer lines now link them. Then `gh pr edit <n> --body-file pr/body.md`.
 6. **Read it back.** Fetch the body and each comment. Check the verdict line, the case count and that every image URL loads. Report the PR link and the comment links in chat.
 
-A new push makes the previous proof stale. For a new review, assess the current head from scratch. Replay earlier cases only if the user explicitly asks. After recording the fresh verdict, the publishing step may read the current PR body to preserve unrelated text and replace the report; it must not use old evidence to determine that verdict.
+A new push that changes logic makes the previous proof stale. For any other push, keep the report pinned to its SHA; if publication is authorized, add one line naming the new head and why no new run was needed. For a new review, assess the current head from scratch. Replay earlier cases only if the user explicitly asks. After recording the fresh verdict, the publishing step may read the current PR body to preserve unrelated text and replace the report; it must not use old evidence to determine that verdict.
 
 ## 4. A repo's own QA contract wins on repo facts
 

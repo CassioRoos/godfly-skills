@@ -19,9 +19,9 @@ Writing code, branches, or tickets for the idea before that go is the failure th
 5. **Check for an existing counterexample.** Use the cheapest authorized check that could rule out the idea. A calculation from supplied measurements can settle the question. Cite the inputs and distinguish a calculated bound from an observed result. Mark unavailable checks as untested.
 6. **Fix go/no-go thresholds before any experiment runs.** Pass and fail numbers agreed up front.
    Thresholds chosen after the data arrives are rationalization.
-7. **Ask in rounds, and make "yes" cost something.** Ask only the questions whose answer flips the
-   verdict, and only those whose prerequisites are settled. Each question carries your
-   recommendation and the strongest case against it. Wait for the answers before the next round.
+7. **Ask only what flips the verdict.** Ask those questions together, each with your
+   recommendation and the strongest case against it. Finish everything that does not depend on
+   the answers, and give a provisional verdict.
 8. **Conclude.** If existing evidence rules out the idea, explain why and stop. Otherwise propose an experiment only if its result could change the verdict.
 
 ## Never

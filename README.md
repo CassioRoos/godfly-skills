@@ -1,6 +1,6 @@
 # godfly-skills
 
-**7 skills for Claude Code and Codex CLI: two reviewers that demand evidence,
+**6 skills for Claude Code and Codex CLI: two reviewers that demand evidence,
 a BDD method guide, a session handoff skill, and an ops toolkit that keeps the receipts. Plus the
 operating guide that ties them into a working style.**
 
@@ -18,18 +18,19 @@ before judging. They steelman your actual position, name what would change the
 verdict, and yield when the evidence goes the other way. A challenge against an
 argument you never made is just noise with confidence.
 
-**Seven self-contained skills.**
+**Six self-contained skills.**
 This repository used to ship fifteen skills that pointed at each other. In measured
 runs, some of them did no better than the model alone, and overlapping skills
-make the model choose between near-duplicates. The set is now seven, each
+make the model choose between near-duplicates. The set is now six, each
 self-contained: no skill needs another skill's file to do its job. A description
 states what the skill is *not* for in plain words instead of routing to a sibling.
 
 **Proof has receipts.**
 MeanQA reviews a change for gaps, drives the API, the data and a real browser,
 and stores sanitized proof locally. Publishing to a pull request requires explicit authorization. Safe-ops checks
-authorization and reads back what changed. Toolshed preserves working state so
-the next session can pick up the task without archaeological fieldwork.
+authorization and reads back what changed. Session-handoff
+writes the note that lets the next session pick up the task without
+archaeological fieldwork.
 
 ## Choose a skill
 
@@ -39,7 +40,6 @@ the next session can pick up the task without archaeological fieldwork.
 | Structured adversarial review: red/blue team, premortem, devil's advocate, alternatives, failure modes (FMEA), assumptions, inversion, PR/incident gate | [adversarial-review](skills/adversarial-review/SKILL.md) |
 | Plan or run QA, retain local proof and optionally publish authorized evidence | [mean-qa](skills/mean-qa/SKILL.md) |
 | Execute an authorized remote, destructive, or security-relevant operation | [safe-ops](skills/safe-ops/SKILL.md) |
-| Keep durable working state for one task | [toolshed](skills/toolshed/SKILL.md) |
 | Prepare a handoff note for the next session or teammate | [session-handoff](skills/session-handoff/SKILL.md) |
 | Discover, write, review, or evolve acceptance scenarios (Given / When / Then) | [bdd](skills/bdd/SKILL.md) |
 
@@ -48,8 +48,7 @@ while they are compared. Expect one of them to be archived once the comparison
 has evidence behind it.
 
 Retired skills live in [archive/](archive/README.md), outside the installation set.
-That includes godfly, the reviewer this repository is named after. Godfly is
-archived, and Morpheus is the active reviewer that replaces it.
+Morpheus is the active reviewer.
 
 ## Adversarial-review in one paragraph
 
@@ -60,7 +59,7 @@ and a PR / incident-fix gate. Shared rules sit in `SKILL.md`: evidence is someth
 read this session; restating the plan is not evidence; a design promise is not a
 control; never invent a number or a name. Every review ends in the same shape:
 verdict, findings, what I cannot see, minimum bar to proceed, still contested.
-It replaces the former standalone lens skills, which are archived.
+It replaces the former standalone lens skills.
 
 ## How Morpheus keeps its focus
 
@@ -123,74 +122,70 @@ Merge the parts you want into your existing file. Do not overwrite the file.
 - **Keep authorization explicit.** Safe-ops previews material effects, executes
   the authorized scope, and reads back the result. A review does not authorize
   publication; a PR does not authorize a merge or deployment.
-- **State is mortal; useful evidence survives.** MeanQA keeps `.proof/` artifacts.
-  Toolshed keeps `docs/work/<slug>/` until close, when surviving decisions and
-  evidence move to permanent homes.
+- **Useful evidence survives.** MeanQA keeps `.proof/` artifacts on disk after the
+  session ends.
 - **Aim at the code, never the person.** During incidents, drop the wit:
   blocker, impact, containment, next action.
 
 ## Install
 
-The commands below are for a fresh installation. For an existing installation,
-review the upgrade notes below before copying over skill folders.
-
-Clone the repository:
-
 ```bash
 git clone https://github.com/CassioRoos/godfly-skills.git
+cd godfly-skills
+python3 scripts/install.py           # preview: changes nothing
+python3 scripts/install.py --apply   # install
 ```
 
-For Claude Code:
+The installer covers Claude Code (`~/.claude/skills`) and Codex CLI
+(`~/.codex/skills`), whichever it finds. Use `--host claude` or `--host codex`
+for one of them. Start a new session afterwards.
+
+- It replaces each of the 6 skill folders completely, so no old files stay
+  behind.
+- It moves what it replaces to `~/.claude/skill-backups/` or
+  `~/.codex/skill-backups/`. It deletes nothing.
+- It leaves symlinked skills and skills from other sources alone, and lists the
+  other ones it finds.
+
+To update, run `git pull` and install again. To restore a skill, move its folder
+back from the backup.
+
+In Claude Code, a skill's `allowed-tools` pre-approves the tools it names. It does
+not restrict the others. These skills pre-approve only reads and searches, plus
+read-only Git and pull request commands.
+
+### Retiring old skills
+
+This repository no longer ships these skills, but an earlier install may have
+left them on your machine:
+
+- In [archive/](archive/README.md): `deep-dive`, `gauntlet`,
+  `premortem-postmortem`, `spec-adr-builder`, and `ui-proof` (merged into
+  mean-qa).
+- Removed: `root-cause`, `evidence-grounding`, `deployment-monitor`,
+  `troubleshooting-investigator`, and `toolshed` (last version at commit
+  `1f1460e`).
+
+The preview lists any that are still installed under "not managed here". Another
+source may have installed a skill with the same name, so check before you retire
+one:
 
 ```bash
-mkdir -p ~/.claude/skills
-cp -R godfly-skills/skills/* ~/.claude/skills/
+python3 scripts/install.py --apply --retire toolshed --retire root-cause
 ```
-
-For Codex CLI:
-
-```bash
-mkdir -p ~/.codex/skills
-cp -R godfly-skills/skills/* ~/.codex/skills/
-```
-
-Both copy commands install the same 7 skill folders. Individual skills can also
-be symlinked. Host-specific paths and tool instructions may need adaptation. Tool access and permissions come
-from the host runtime, not from a skill file.
-
-### Updating an existing installation
-
-Review and back up the installed folders you intend to replace. Copying over an
-older installation does not remove obsolete files inside retained skills, and it
-does not remove skills this repository no longer ships. Replace each retained
-folder wholesale (delete it, then copy), rather than copying over it.
-
-These skills are no longer in the installation set and are now in
-[archive/](archive/README.md): `assumptions-check`, `competing-hypotheses`,
-`deep-dive`, `devils-advocate`, `failure-analysis`, `gauntlet`, `handoff`,
-`premortem-postmortem`, `red-blue-review`, `spec-adr-builder`, `ui-proof` (merged
-into mean-qa) and, earlier, `godfly`. Earlier releases also dropped `root-cause`, `evidence-grounding`,
-`deployment-monitor`, `troubleshooting-investigator`, and `incident-validator`.
-Move any installed copies outside your host's skill discovery directories if you
-want the current selection. Updating this clone alone does not change copied
-installations.
 
 ## Validation and evals
 
-Run `sh scripts/validate-skills.sh` to check every skill's frontmatter before
-publishing. It uses Codex's bundled Skill Creator validator and Python 3 with
-PyYAML. Set `SKILL_VALIDATOR` to the path of `quick_validate.py` if it lives
-outside the default Codex home. This check covers metadata only.
-
-Run these helper checks from the cloned `godfly-skills` directory, with Git,
-Python 3, and a POSIX shell available. They use temporary fixtures:
+Run every check before publishing a change:
 
 ```bash
-sh skills/toolshed/scripts/acceptance.sh
-python3 skills/toolshed/scripts/close-regressions.py
-sh skills/mean-qa/scripts/acceptance.sh
-python3 skills/safe-ops/scripts/acceptance.py
+sh scripts/validate-skills.sh
 ```
+
+It needs Git, Python 3 and a POSIX shell. It checks metadata, links,
+pre-approved tools and the README table, then tests the installer and the helper
+scripts in temporary folders. If Codex's Skill Creator validator is installed, it
+runs too. Set `SKILL_VALIDATOR` if yours is outside the default Codex home.
 
 These checks validate helper behavior, not model review quality. Behavioral eval
 fixtures, judge rubrics, and historical example runs live in [evals/](evals/README.md),

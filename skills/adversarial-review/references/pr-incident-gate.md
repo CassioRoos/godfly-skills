@@ -11,7 +11,7 @@ Before giving a verdict:
 1. **Fetch live PR state**: current head, base, files, commits, PR body, review
    state, checks (`gh pr view/diff/checks`). Stale UI/review summaries are
    routing hints, not truth. If live state can't be fetched, mark this gate
-   `unknown`, label the whole output **unverified-state**, and anchor every
+   `unknown`, say plainly that you could not verify the live PR, and anchor every
    finding to the diff text in hand -- diffs don't go stale the way summaries do.
 2. **Map symptom to culprit path**: the production symptom in plain language,
    the exact query/function/queue/state machine that caused it, and the call
@@ -38,16 +38,16 @@ Before giving a verdict:
    query shape, queue fanout, state transition, or runtime log. The proof
    must be **capable of failing**: a replay or test whose result is the same
    whether the fix works or is inert has no positive control and proves
-   nothing, whatever environment it ran in. A test-only
-   helper that fabricates state (seeding the row the handler never writes) is
-   not just weak proof -- it is **positive evidence of a missing production
-   write path**. Treat it as a finding, not a gap.
+   nothing, whatever environment it ran in. When a test
+   seeds state, look for the production code that writes it. If a search finds
+   none, report a missing production write path. The seeded row on its own
+   proves nothing either way.
 9. **Check observability**: can operators see the decisive branch in
    logs/metrics -- what was skipped, what was published, what fallback fired,
    which correlation IDs identify the flow?
 
 If a gate can't be answered from local code/PR state, mark it `unknown` and name
-the fastest evidence to close it. Unknown is acceptable; pretending is bullshit.
+the fastest evidence to close it.
 
 ## Incident PR Verdict Matrix
 

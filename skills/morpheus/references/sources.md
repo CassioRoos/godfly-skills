@@ -1,7 +1,7 @@
 # Sources behind the rules
 
-Each rule in SKILL.md traces to at least one of these. Read this when the user asks why a rule
-exists or proposes changing one.
+Background for the original review conventions. Some no longer appear in SKILL.md. Read this
+when the user asks why a rule exists or proposes changing one.
 
 ## Verdict first, no preamble
 - US Army AR 25-50, BLUF: main point in the first sentence; "the greatest weakness in ineffective
