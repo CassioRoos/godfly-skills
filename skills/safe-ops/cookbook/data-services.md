@@ -1,222 +1,27 @@
-# Data & Service Operations
+# Data and service operations
 
-Safe patterns for databases, APIs, and caches.
+Apply [Safe Ops](../SKILL.md) to the named environment, service, dataset and affected users. Identify the target with a non-sensitive label. Treat unknown environments as production. An example or an available connection does not authorize an action.
 
-## Database Operations
+## Data handling
 
-### Read Queries (L1)
-```sql
--- Always safe
-SELECT * FROM <table> LIMIT 100;
-SELECT COUNT(*) FROM <table>;
--- Postgres: \dt / \d <table>, or information_schema.tables / information_schema.columns
--- MySQL: SHOW TABLES; DESCRIBE <table>; SHOW CREATE TABLE <table>;
-```
+Keep reads authorized, selective and bounded by scope, time and volume. Use synthetic data for tests. Prefer counts, redacted shapes and non-sensitive identifiers over full rows, raw payloads or connection strings. Never expose credentials or store operational records in personal memory. Sanitize output, logs and artifacts before display or storage. Keep customer data out of external services, public reports and PRs. If an internal task genuinely requires identifiable records, establish the specific authorization and approved destination first. QA evidence stays sanitized.
 
-### Write Queries (L3)
+## Databases
 
-**ALWAYS preview affected rows before writing:**
+- Reads (L1). Confirm the target and relevant schema. Select only necessary fields. Prefer an appropriate read replica when available, accounting for lag. Use read-only transactions and timeouts where supported. Check the cost of counts or scans before running them.
+- Writes (L3). Preview the exact predicate, expected count and sanitized effect before executing. Use transactions for multi-step writes where supported. For bulk operations, bound batches by stable keys. Check affected counts and resulting state before committing. Roll back and inspect discrepancies. Read back the committed result.
+- Deletions and schema changes (L4). Show the exact targets, migration or deletion, dependencies, loss, recovery and limits. Obtain explicit approval of that preview. Verify an authorized, protected recovery path before changing data. Treat backup creation, restoration and eventual removal as scoped operations. Never assume permission to drop a backup.
 
-```sql
--- Step 1: Preview (L1)
-SELECT * FROM <table> WHERE <conditions>;
-SELECT COUNT(*) FROM <table> WHERE <conditions>;
+## APIs
 
--- Step 2: Confirm count and rows with user
+Verify the environment, endpoint, method, sanitized payload and meaningful side effects. Bound reads (L1). Preview writes (L3) and use a supported dry run when available. For deletion (L4), confirm identity, recovery limits and explicit approval of the exact preview. Respect rate limits. After a timeout, check for a completed effect before retrying any non-idempotent call. Read back authoritative state.
 
--- Step 3: Execute (L3)
-UPDATE <table> SET <columns> WHERE <conditions>;
-INSERT INTO <table> (<columns>) VALUES (<values>);
-```
+## Caches and queues
 
-**Bulk updates — batch by key inside a transaction (Postgres has no `UPDATE ... LIMIT`):**
-```sql
--- Preview
-SELECT COUNT(*) FROM <table> WHERE <conditions>;
+- Inspect bounded metadata, key scope or queue depth (L1). Avoid dumping message bodies.
+- Preview the exact keys for targeted invalidation (L3). Check ownership and effects on shared users. Escalate to L4 if loss is destructive.
+- For a flush or purge (L4), establish what can be rebuilt or replayed, what would be lost and the recovery load. Verify the backup or replay plan and obtain approval of the exact preview. Do not assume every key is disposable.
 
--- Execute in batches; check the reported row count before COMMIT
-BEGIN;
-UPDATE <table> SET <column> = <value>
-WHERE <key> IN (
-  SELECT <key> FROM <table> WHERE <conditions> LIMIT 1000
-);
--- row count sane vs preview? COMMIT; otherwise ROLLBACK;
-COMMIT;
-```
+## Logs
 
-### Delete Queries (L4)
-
-```sql
--- Step 1: Preview exactly what will be deleted
-SELECT * FROM <table> WHERE <conditions>;
-SELECT COUNT(*) FROM <table> WHERE <conditions>;
-
--- Step 2: Backup affected rows
-CREATE TABLE <table>_backup_<date> AS
-  SELECT * FROM <table> WHERE <conditions>;
-
--- Note: this backup table persists until someone drops it. Record it in the
--- audit trail and drop it once the change is verified.
-
--- Step 3: Present rollback plan:
--- "INSERT INTO <table> SELECT * FROM <table>_backup_<date>"
-
--- Step 4: Confirm, then delete
-DELETE FROM <table> WHERE <conditions>;
-```
-
-### Schema Changes (L4)
-
-```sql
--- Preview: show current schema
-SHOW CREATE TABLE <table>;
-
--- For migrations, show the SQL that will run:
--- goose: goose -dir ./migrations status
--- flyway: flyway info
--- atlas: atlas schema diff
-
--- Backup before migration
--- pg_dump / mysqldump the affected tables
-
--- Present rollback: the down migration SQL
--- Confirm, then apply
-```
-
-### Database Connection Safety
-- Always confirm which database/environment before executing
-- Use read replicas for SELECT queries when available
-- Use transactions for multi-statement writes
-- Set statement timeout for long-running queries
-
-```sql
--- Wrap writes in transaction
-BEGIN;
-UPDATE <table> SET <column> = <value> WHERE <conditions>;
--- Review results
-SELECT * FROM <table> WHERE <conditions>;
--- Commit only if correct
-COMMIT;
--- Or ROLLBACK if wrong
-```
-
-## API Operations
-
-### GET Requests (L1)
-```bash
-# Safe reads
-curl -s <url> | jq .
-gh api <endpoint>
-```
-
-### POST/PUT/PATCH Requests (L3)
-```bash
-# Preview: show the payload
-echo '<payload>' | jq .
-
-# Confirm endpoint + payload, then execute
-curl -X POST <url> -H "Content-Type: application/json" -d '<payload>'
-```
-
-### DELETE Requests (L4)
-```bash
-# Preview: GET the resource first to confirm identity
-curl -s <url>/<id> | jq .
-
-# Present rollback plan (if recreatable)
-# Confirm, then delete
-curl -X DELETE <url>/<id>
-```
-
-### API Safety Rules
-- Always confirm the base URL (production vs staging vs local)
-- Never hardcode secrets in commands — use environment variables
-- For webhooks: test with a dry-run endpoint first if available
-- Rate limiting: add delays between bulk API calls
-
-## Cache Operations
-
-### View State (L1)
-```bash
-# Redis
-redis-cli INFO keyspace
-redis-cli DBSIZE
-redis-cli SCAN 0 MATCH "<pattern>" COUNT 100
-
-# Memcached
-echo "stats" | nc <host> <port>
-```
-
-### Invalidate Keys (L3)
-```bash
-# Preview: show what will be invalidated
-redis-cli SCAN 0 MATCH "<pattern>" COUNT 100
-
-# Show count
-redis-cli EVAL "return #redis.call('keys', '<pattern>')" 0
-
-# Confirm, then invalidate
-redis-cli DEL <key>
-# Or for pattern: redis-cli EVAL "local keys = redis.call('keys', '<pattern>') for i=1,#keys do redis.call('del', keys[i]) end return #keys" 0
-```
-
-### Flush Cache (L4)
-```bash
-# Preview: show database size
-redis-cli DBSIZE
-
-# Present impact: "This will clear ALL cached data. Services will experience cache misses."
-# Rollback: "Cache will repopulate on next access — no data loss, but temporary performance impact"
-
-# Confirm, then flush
-redis-cli FLUSHDB
-```
-
-## Log Operations
-
-Reading logs is free — bound the window and the volume so you get a diagnosis
-rather than a dump. Truncating or force-rotating is L3: it destroys evidence,
-not service, so check first whether an open incident or investigation depends on
-the retained window.
-
-**Deleting audit or access logs is never an agent's call, at any level.** They
-exist to be reviewed by someone other than whoever acted; removing them destroys
-the record of who did what and is indistinguishable from a cover-up whatever the
-intent. If a retention job or documented purge genuinely requires it, that is the
-user's explicit decision and the basis goes in the audit trail.
-
-## Queue Operations
-
-### View (L1)
-```bash
-# Show queue depth
-# (varies by queue system — RabbitMQ, SQS, Redis, etc.)
-```
-
-### Purge (L4)
-```bash
-# Preview: show queue depth and sample messages
-# Backup: dead-letter or dump messages first
-# Confirm, then purge
-```
-
-## Data Boundary
-
-Querying real data, including PII, is normal authorised work — no gate, no
-ceremony. Session output and local memory are inside the trust boundary.
-
-The line is **leaving the network**: never put real customer data into a public
-repository, a public issue or PR, an external service, or anywhere outside
-internal systems. Internal threads are a judgment call the user owns — for a
-critical incident, sharing the actual record is often the right call.
-
-When writing to something durable and internal (a bug artifact, a report), keep
-the values if they carry diagnostic weight. Redact only when the artifact's
-destination is outside.
-
-## Environment Awareness
-
-Before ANY data operation, confirm:
-1. **Which environment?** (local / staging / production)
-2. **Which database/service?** (show connection string, redacting passwords)
-3. **Who else is affected?** (shared database? other services reading this data?)
+Bound the time range and volume. Check retention requirements and active investigations before any rotation. Treat destructive truncation as L4. Never decide to delete audit or access logs. A documented retention action requires an explicit user decision and a recorded basis.

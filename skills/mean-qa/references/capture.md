@@ -5,7 +5,7 @@
 Resolve each fact in this order: repo config, then discovery, then one specific question. A guessed value tests the wrong thing and returns a confident green.
 
 1. **Target.** A PR, a commit, the current diff, or a flow the user named. For anything but a flow, read the actual diff.
-2. **Head SHA.** Every case is pinned to it. A push after the run makes the report stale: re-run, or mark the report `stale — ran on <old sha>`.
+2. **Head SHA.** Pin every case to the running build. A push that changes logic makes the old report stale. Mark it `stale — ran on <old sha>`. Do not automatically replay the old cases. For any other push, keep the report pinned to its SHA and note the new head.
 3. **Environment class.** `local`, `preview`, `staging`, `production`, or `unknown` (treated as production).
 4. **URL.** Read it from the repo: dev scripts, framework config, `.env`, README. Never assume a port. For a PR, find the preview deploy in the checks or bot comments.
 5. **Prove the running build is the head SHA.**
@@ -19,11 +19,11 @@ If the running build is not the head SHA, stop and say so.
 ## 2. Check the harness before the first case
 
 1. **The port is yours.** Before a port-forward, check nothing else listens there (`lsof -iTCP:<port> -sTCP:LISTEN`). After it starts, confirm it bound.
-2. **The identity is right.** For a browser-visible change, confirm the logged-in user. Wrong account or logged out: stop and ask.
-3. **Files can be written.** Save one throwaway response into the run directory, then list it. For a browser-visible change, save one throwaway screenshot too. A refused path is found now, not after twenty captures. A backend-only run skips the whole browser branch (the identity check, the screenshot and section 5).
+2. **The identity is right.** For a browser-visible change, confirm the logged-in user in the browser. Wrong account or logged out: stop and ask.
+3. **Files can be written.** Save one throwaway response into the run directory, then list it. For a browser-visible change, save a throwaway screenshot too. A refused path is found now, not after twenty captures.
 4. **CI on the head SHA ran what it claims.** Read the step logs, not only the check status. A step that prints "no files matched" or "skipped" passed without testing.
 
-Unreachable host? Triage before retrying. Control plane answers but the cluster does not: network gate, ask the user to connect. Both fail: credentials. Both answer but the named context fails: stale context, refresh it.
+If the target is unreachable, distinguish a network problem from missing access, a service outage or a stale context using available diagnostics. Report any unresolved prerequisite. Do not infer a credential failure from connectivity alone.
 
 ## 3. The case folder
 
@@ -64,7 +64,9 @@ Screenshots live at the run-directory root, numbered in capture order (`03-appro
 | A staging run | Raw script output, pod log lines with timestamps, and the cleanup done. |
 | Performance | The real query with its real parameters, the data volume, the build. Staging volume is not production proof. |
 
-**Save the whole output before you read it.** Run every command into its case file first, in UTC: `TZ=UTC go test ./pkg/... 2>&1 | tee cases/TC-08/response.txt`. Never pipe through `tail`, `head` or `grep` before saving; a failure cut off that way is lost, and a flaky first run cannot be reproduced. Long output is published whole under Raw output; the evidence block keeps its signal lines (publish.md, rule 3).
+**Save full output before reducing it.** Capture the sanitized raw output, the command's exit status, and a rerun command on disk. Read the assertion result, relevant observed values, and evidence path first. Open more output only if it could change the verdict. Keep the full capture available for reporting.
+
+**Let the assertion decide the case result.** State the expected result for the exact fixture and state before running the check. When the result can be checked mechanically, run a deterministic assertion and use its recorded result. A driver that only prints values has not passed an assertion. If the expectation is ambiguous or the evidence is missing, don't guess.
 
 Curl with timing:
 
@@ -72,20 +74,22 @@ Curl with timing:
 curl -sS -w '\nHTTP %{http_code} in %{time_total}s\n' -H "Authorization: Bearer $TOKEN" "$BASE/expenses/exp-7f21"
 ```
 
-**No running service is not a reason to skip a case.** When the code can run in-process, drive it there: an HTTP handler through the language's test server (`httptest` in Go, `supertest` in Node, the framework's test client in Python), a service function through its fakes. Do this before you mark a case `➖ not run`.
+**No running service is not a reason to skip a case.** For authorized execution where local test edits are allowed, use an in-process check when feasible: an HTTP handler through the language's test server (`httptest` in Go, `supertest` in Node, the framework's test client in Python), a service function through its fakes. Do this before you mark a case `➖ not run`.
 
 1. Write the probe as a temporary test file next to the code.
 2. Run only that test, and capture the command and the literal output.
 3. Copy the probe source to `cases/<id>/probe.<ext>`.
-4. Delete the probe from the source tree, and confirm `git status` is clean.
+4. Remove only the probe you created. Compare Git status to the pre-run state and preserve unrelated changes.
 
-Mark a case `➖ not run` only when it needs something an in-process run cannot give: real network, a deployed image, another service, production-scale data.
+Record missing prerequisites as blocked. Mark optional skipped cases not run and explain the coverage impact. Never substitute a local result for a deployed check.
 
 **Databases.** Find the schema first; apps often use a named schema, and sibling services reuse table names. Production reads use a read-only transaction, a statement timeout and selective indexed access. Never run an unbounded scan.
 
 **False starts are evidence too.** A case that ran against the wrong build, port or identity stays in the report, labelled, with its cause.
 
 ## 5. Drive the browser
+
+Skip this section when nothing the change does is visible in a browser.
 
 1. **Pick a provider that saves files.** Use the browser the user named, else one whose screenshot call writes to a path (for example the Chrome DevTools MCP `take_screenshot` with `filePath`). A provider that only returns images into the conversation leaves no artifact. If no provider can save, record the gap.
 2. **Hosts that block headless browsers** (a WAF in front of production) need a real, headed browser session.
@@ -100,8 +104,8 @@ Mark a case `➖ not run` only when it needs something an in-process run cannot 
 
 ## 6. Regression gates
 
-Run the project's own gates yourself on the head SHA: typecheck, lint, unit tests, build, and the tests of the modules that import the changed code. Record each gate as a case: command, pass count, exit code, and the log excerpt of any failure. Name pre-existing failures as pre-existing, with the main-branch run that shows them.
+Run the project's own gates yourself on the head SHA: typecheck, lint, unit tests, build, and the tests of the modules that import the changed code. Use an isolated checkout if another agent is editing the working tree. Record each gate as a case: command, pass count, exit code, and the log excerpt of any failure. Name pre-existing failures as pre-existing, with the main-branch run that shows them.
 
 ## 7. After the merge
 
-When the user's process tests after merge (a deploy, a flag flip), add an `After merge` section pinned to the merge SHA and the deployed version. Re-run the must-run cases there, and watch what the merge triggered (deploy, sync, migrations) until it settles.
+When post-merge testing is requested and authorized, add an `After merge` section pinned to the merge SHA and the deployed version. Re-run the must-run cases there, and watch what the merge triggered (deploy, sync, migrations) until it settles.
