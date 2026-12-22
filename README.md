@@ -130,65 +130,64 @@ Merge the parts you want into your existing file. Do not overwrite the file.
 
 ## Install
 
-The commands below are for a fresh installation. For an existing installation,
-review the upgrade notes below before copying over skill folders.
-
-Clone the repository:
-
 ```bash
 git clone https://github.com/CassioRoos/godfly-skills.git
+cd godfly-skills
+python3 scripts/install.py           # preview: changes nothing
+python3 scripts/install.py --apply   # install
 ```
 
-For Claude Code:
+The installer covers Claude Code (`~/.claude/skills`) and Codex CLI
+(`~/.codex/skills`), whichever it finds. Use `--host claude` or `--host codex`
+for one of them. Start a new session afterwards.
+
+- It replaces each of the 6 skill folders completely, so no old files stay
+  behind.
+- It moves what it replaces to `~/.claude/skill-backups/` or
+  `~/.codex/skill-backups/`. It deletes nothing.
+- It leaves symlinked skills and skills from other sources alone, and lists the
+  other ones it finds.
+
+To update, run `git pull` and install again. To restore a skill, move its folder
+back from the backup.
+
+In Claude Code, a skill's `allowed-tools` pre-approves the tools it names. It does
+not restrict the others. These skills pre-approve only reads and searches, plus
+read-only Git and pull request commands.
+
+### Retiring old skills
+
+This repository no longer ships these skills, but an earlier install may have
+left them on your machine:
+
+- In [archive/](archive/README.md): `assumptions-check`, `competing-hypotheses`,
+  `deep-dive`, `devils-advocate`, `failure-analysis`, `gauntlet`, `godfly`,
+  `handoff`, `premortem-postmortem`, `red-blue-review`, `spec-adr-builder`, and
+  `ui-proof` (merged into mean-qa).
+- Removed: `root-cause`, `evidence-grounding`, `deployment-monitor`,
+  `troubleshooting-investigator`, `incident-validator`, and `toolshed` (last
+  version at commit `1f1460e`).
+
+The preview lists any that are still installed under "not managed here". Another
+source may have installed a skill with the same name, so check before you retire
+one:
 
 ```bash
-mkdir -p ~/.claude/skills
-cp -R godfly-skills/skills/* ~/.claude/skills/
+python3 scripts/install.py --apply --retire toolshed --retire godfly
 ```
-
-For Codex CLI:
-
-```bash
-mkdir -p ~/.codex/skills
-cp -R godfly-skills/skills/* ~/.codex/skills/
-```
-
-Both copy commands install the same 6 skill folders. Individual skills can also
-be symlinked. Host-specific paths and tool instructions may need adaptation. Tool access and permissions come
-from the host runtime, not from a skill file.
-
-### Updating an existing installation
-
-Review and back up the installed folders you intend to replace. Copying over an
-older installation does not remove obsolete files inside retained skills, and it
-does not remove skills this repository no longer ships. Replace each retained
-folder wholesale (delete it, then copy), rather than copying over it.
-
-These skills are no longer in the installation set and are now in
-[archive/](archive/README.md): `assumptions-check`, `competing-hypotheses`,
-`deep-dive`, `devils-advocate`, `failure-analysis`, `gauntlet`, `handoff`,
-`premortem-postmortem`, `red-blue-review`, `spec-adr-builder`, `ui-proof` (merged
-into mean-qa) and, earlier, `godfly`. Earlier releases also dropped `root-cause`, `evidence-grounding`,
-`deployment-monitor`, `troubleshooting-investigator`, and `incident-validator`.
-`toolshed` was deleted, not archived; its last version is at commit `1f1460e`.
-Move any installed copies outside your host's skill discovery directories if you
-want the current selection. Updating this clone alone does not change copied
-installations.
 
 ## Validation and evals
 
-Run `sh scripts/validate-skills.sh` to check every skill's frontmatter before
-publishing. It uses Codex's bundled Skill Creator validator and Python 3 with
-PyYAML. Set `SKILL_VALIDATOR` to the path of `quick_validate.py` if it lives
-outside the default Codex home. This check covers metadata only.
-
-Run these helper checks from the cloned `godfly-skills` directory, with Git,
-Python 3, and a POSIX shell available. They use temporary fixtures:
+Run every check before publishing a change:
 
 ```bash
-sh skills/mean-qa/scripts/acceptance.sh
-python3 skills/safe-ops/scripts/acceptance.py
+sh scripts/validate-skills.sh
 ```
+
+It needs Git, Python 3 and a POSIX shell. It checks metadata, links,
+pre-approved tools and the README table, then tests the installer and the helper
+scripts in temporary folders. If Codex's Skill Creator validator is installed, it
+runs too. Set `SKILL_VALIDATOR` if yours is outside the default Codex home.
 
 These checks validate helper behavior, not model review quality. Behavioral eval
 fixtures, judge rubrics, and historical example runs live in [evals/](evals/README.md),
