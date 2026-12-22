@@ -47,5 +47,4 @@ Stale: <popular answer that is outdated, one line, or omit>
 ```
 
 Keep the evidence list to what carried the conclusion: at most five entries. Five sources you
-actually read beat fifteen you skimmed, and the first run of this skill listed ten when five did
-the work.
+actually read beat fifteen you skimmed.

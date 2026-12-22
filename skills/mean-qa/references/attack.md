@@ -40,7 +40,7 @@ Read the implementation for the shortcut: a read then a conditional write with n
 
 ## 5. The cheap probes
 
-Each probe costs one request. Run them on every input-accepting surface, in blast-radius order, until the budget runs out. Every surface you did not reach is a `➖ not run` row that names the missing probes.
+Each probe costs one request. They are planned cases, not the one extra exploration in section 6. Probes that write need an authorized synthetic target. Run them on every input-accepting surface, in blast-radius order, until the budget runs out. Every surface you did not reach is a `➖ not run` row that names the missing probes.
 
 | Probe | Catches |
 |---|---|

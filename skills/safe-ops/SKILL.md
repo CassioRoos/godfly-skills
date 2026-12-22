@@ -1,6 +1,6 @@
 ---
 name: safe-ops
-description: Handle Git pushes and merges, releases, remote writes, credential changes, destructive operations and global Codex edits. Skip routine reads and scoped repository edits.
+description: Handle Git pushes and merges, releases, remote writes, credential changes, destructive operations and edits to global Claude Code or Codex setup. Skip routine reads and scoped repository edits.
 ---
 
 # Safe Ops
@@ -23,7 +23,7 @@ named operation, and read back the result. No ritual approval loops.
   An earlier explicit approval of that unchanged preview remains valid.
 - Higher-priority and environment-specific gates still apply, including
   production restrictions and the user's exact-diff approval for global
-  Codex instructions/configuration/skills. Unknown environment = production.
+  Claude Code or Codex instructions, settings and skills. Unknown environment = production.
   Never infer ST/PROD write authorization from local-development permission.
 
 ## Risk, proportional ceremony

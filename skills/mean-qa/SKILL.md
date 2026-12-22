@@ -10,7 +10,7 @@ Preserve local proof for every campaign. A QA request alone authorizes neither f
 ## Scope and limits
 
 - Run as one agent. Never launch other agents or split cases across them.
-- Run at most two rounds per change, then report what is still open.
+- Run at most two rounds per change, then report what is still open. A round is one pass over the planned cases. One retry of a suspected flake and a requested post-merge check are not extra rounds.
 - Skip a change that only touches tests, docs or CI, unless the user asks for QA on it anyway. Report `skipped: no logic change`. Config, dependency and migration changes count as logic.
 - After a new push, start a fresh review only if the push changes logic. Otherwise keep the report pinned to its SHA and add one line naming the new head and why no new run was needed.
 
