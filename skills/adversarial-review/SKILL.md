@@ -11,7 +11,7 @@ description: >
   am I assuming", "what are the alternatives", "argue the other side", "is this
   ready to ship", or types *review, *redblue, *premortem, *devil, *alternatives,
   *fail, *assumptions, *invert.
-allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh pr checks:*), WebSearch, WebFetch
+allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git log:*), Bash(git show:*), Bash(git diff:*), Bash(git blame:*), Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh pr checks:*), WebSearch, WebFetch
 metadata:
   version: "1.0"
 ---

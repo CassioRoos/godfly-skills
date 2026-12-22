@@ -82,9 +82,11 @@ kubectl scale deployment <name> --replicas=<n> -n <namespace>
 ### Delete (L4)
 ```bash
 # Preview: show what will be deleted
-kubectl get <resource> <name> -n <namespace> -o yaml > /tmp/backup-<name>.yaml
+umask 077; mkdir -p ~/.safe-ops-backups
+BACKUP=$(mktemp -d ~/.safe-ops-backups/k8s-XXXXXX)   # Private; a Secret's YAML holds its values
+kubectl get <resource> <name> -n <namespace> -o yaml > "$BACKUP/<name>.yaml"
 
-# Present rollback: "kubectl apply -f /tmp/backup-<name>.yaml"
+# Present rollback: "kubectl apply -f <backup-dir>/<name>.yaml"
 # Confirm, then delete
 kubectl delete <resource> <name> -n <namespace>
 ```
