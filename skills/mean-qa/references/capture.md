@@ -56,13 +56,15 @@ Screenshots live at the run-directory root, numbered in capture order (`03-appro
 | Idempotency | The repeated request, plus a count showing one effect. |
 | A worker or consumer did its job | Its own log lines, receipt → decision → write → ack, with correlation ids and UTC timestamps. A publish alone is not delivery. |
 | A UI state | Screenshots before and after, plus console and network for that step. |
+| A UI action saved data | The request the action sent (method, path, status) and the stored row, both named in `notes.md`. A success message is not proof. |
+| A changed API response still works for its screens | The currently deployed frontend, or the oldest supported client, against the new response: the screen and a console with no new errors. |
 | A layout change | Before and after at every width the change targets, at least one phone width and one desktop width, with the width in the filename. |
 | Unit, integration, lint, build | The command, the pass count, the exit code, and the CI run link for the head SHA. |
 | A negative case | The planted bad input and the exact refusal message. |
 | A bug fix | Fail-to-pass: the same case on the old code (defect reproduced) and on the head SHA (refused). |
 | Old versus new | One table with both results per case. |
 | A staging run | Raw script output, pod log lines with timestamps, and the cleanup done. |
-| Performance | The real query with its real parameters, the data volume, the build. Staging volume is not production proof. |
+| Performance | Timings and the query plan, taken as below, with the data volume and the build. |
 
 **Save full output before reducing it.** Capture the sanitized raw output, the command's exit status, and a rerun command on disk. Read the assertion result, relevant observed values, and evidence path first. Open more output only if it could change the verdict. Keep the full capture available for reporting.
 
@@ -85,6 +87,13 @@ Record missing prerequisites as blocked. Mark optional skipped cases not run and
 
 **Databases.** Find the schema first; apps often use a named schema, and sibling services reuse table names. Production reads use a read-only transaction, a statement timeout and selective indexed access. Never run an unbounded scan.
 
+**Performance.** Do this for a performance claim, and in PR verification for each endpoint the change adds or alters.
+
+1. Time each read endpoint at least 10 times. Report min, median, p90 and max, with the environment and the data volume. Keep the outliers and look for each one in the server log before you call it noise.
+2. Time a write on the runs its cases already need. Never repeat a write only to time it.
+3. Read the plan of the query the code really runs, with the same bound parameters. A constant in place of a parameter can change the plan.
+4. Small tables hide slow queries. A staging plan or timing never proves production speed. Without a confirmed production read, report the production claim as a gap. In production use plain `EXPLAIN`: `EXPLAIN ANALYZE` runs the query.
+
 **False starts are evidence too.** A case that ran against the wrong build, port or identity stays in the report, labelled, with its cause.
 
 ## 5. Drive the browser
@@ -98,9 +107,21 @@ Skip this section when nothing the change does is visible in a browser.
 5. **Overlays are their own surface.** Open each modal, drawer and sheet, and drive its own error path with input the client-side check rejects.
 6. **The DOM is not the screen.** A toast under a modal reads correctly in the DOM and is invisible. When a message can appear over an overlay, check what is on top (`document.elementFromPoint` at the message centre) and capture it.
 7. **Widths.** Pin each width the change targets. Read `window.innerWidth` to confirm it applied. At every narrow width, open each dialog and capture it with its buttons in frame; a dialog wider than the phone hides its own Confirm.
-8. **Console and network after each meaningful step,** not once at the end. A clean screen over a failed request is a finding.
-9. **Other identities and logged-out states** run in an isolated browser context. Never log the user out.
-10. **Hand the browser back.** Clear viewport emulation, close the tabs you opened, restore any flag you changed. Do it even when the run failed.
+8. **Capture the whole screen.** A full-page screenshot covers the document only. When the app scrolls inside a panel, the image is cut off with no error.
+   1. Measure the height the screen needs:
+
+      ```js
+      () => innerHeight + Math.max(0, ...[document.scrollingElement, ...document.querySelectorAll('*')]
+        .filter(e => e === document.scrollingElement || /auto|scroll/.test(getComputedStyle(e).overflowY))
+        .map(e => e.scrollHeight - e.clientHeight))
+      ```
+
+   2. If it is more than `innerHeight`, emulate a viewport of the same width and that height, then check that the end of the content is in frame. A real window cannot grow past the display, so resizing it is not enough.
+   3. Take a viewport screenshot, then restore the height. If the end never comes into frame (an endless list), capture the part under test and say what is left out.
+9. **Open every screenshot you saved** before you cite or publish it. It must show the state its caption claims, at the labelled width, with nothing cut off or half-loaded, and no personal data. Otherwise retake it.
+10. **Console and network after each meaningful step,** not once at the end. A clean screen over a failed request is a finding.
+11. **Other identities and logged-out states** run in an isolated browser context. Never log the user out.
+12. **Hand the browser back.** Clear viewport emulation, close the tabs you opened, restore any flag you changed. Do it even when the run failed.
 
 ## 6. Regression gates
 
