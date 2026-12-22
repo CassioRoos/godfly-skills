@@ -38,16 +38,16 @@ Before giving a verdict:
    query shape, queue fanout, state transition, or runtime log. The proof
    must be **capable of failing**: a replay or test whose result is the same
    whether the fix works or is inert has no positive control and proves
-   nothing, whatever environment it ran in. A test-only
-   helper that fabricates state (seeding the row the handler never writes) is
-   not just weak proof -- it is **positive evidence of a missing production
-   write path**. Treat it as a finding, not a gap.
+   nothing, whatever environment it ran in. When a test
+   seeds state, look for the production code that writes it. If a search finds
+   none, report a missing production write path. The seeded row on its own
+   proves nothing either way.
 9. **Check observability**: can operators see the decisive branch in
    logs/metrics -- what was skipped, what was published, what fallback fired,
    which correlation IDs identify the flow?
 
 If a gate can't be answered from local code/PR state, mark it `unknown` and name
-the fastest evidence to close it. Unknown is acceptable; pretending is bullshit.
+the fastest evidence to close it.
 
 ## Incident PR Verdict Matrix
 

@@ -43,7 +43,7 @@ change its source: the controller reverts direct edits.
     | jq 'del(.metadata.resourceVersion, .metadata.uid, .metadata.creationTimestamp,
               .metadata.generation, .metadata.managedFields, .status)' \
     > "$BACKUP/<name>.json"
-  # Prove it restores before deleting. The namespace must exist.
+  # Checks that the file parses. It does not prove a restore.
   kubectl create --dry-run=client -f "$BACKUP/<name>.json"
   ```
 

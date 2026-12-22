@@ -11,7 +11,8 @@ Preserve local proof for every campaign. A QA request alone authorizes neither f
 
 - Run as one agent. Never launch other agents or split cases across them.
 - Run at most two rounds per change, then report what is still open. A round is one pass over the planned cases. One retry of a suspected flake and a requested post-merge check are not extra rounds.
-- Skip a change that only touches tests, docs or CI, unless the user asks for QA on it anyway. Report `skipped: no logic change`. Config, dependency and migration changes count as logic.
+- Match the run to the request. For one named flow or check, run that case, save its evidence in PROOF.md and report. The requirements trace, gap review and regression gates are for campaigns and PR verification.
+- If a change only touches tests, docs or CI, say `no logic change` and offer the smallest useful check. Run more only when the user still wants it. Config, dependency and migration changes count as logic.
 - After a new push, start a fresh review only if the push changes logic. Otherwise keep the report pinned to its SHA and add one line naming the new head and why no new run was needed.
 
 ## Start before probing
@@ -48,7 +49,7 @@ Use these states in the proof and any authorized publication.
 | `IN PROGRESS` | Set by start-proof.sh. Replaced at the end. |
 | `SHIP` | All required cases passed with evidence. No case failed. No gap blocks the merge. |
 | `HOLD` | A case failed with real harm, or a gap blocks the merge. |
-| `CONDITIONAL` | Nothing failed, but a named check is still open. The verdict line names the check and who runs it, for example a post-merge case. |
+| `CONDITIONAL` | No failure causes real harm, but a minor failure or a named check is still open. The verdict line names it and who closes it, for example a post-merge case. |
 | `INCOMPLETE — stopped after <id>` | The run ended before the must-run cases finished. |
 | `BLOCKED` | No case could run. The verdict line names the prerequisite. |
 | `DESIGNED — NOT RUN` | Planning only. |

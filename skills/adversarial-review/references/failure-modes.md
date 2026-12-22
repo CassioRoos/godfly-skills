@@ -1,157 +1,80 @@
 # Failure Analysis
 
-Don't ask "what could go wrong?" -- that's too vague. Ask "what SPECIFICALLY fails, how bad is it, and would you even notice?"
+Ask what specifically fails, how bad it is, and whether anyone would notice.
 
-## Core Principle
+**The invented-number rule.** This lens was once measured producing eighteen
+fabricated probability figures on a codebase with no telemetry, then reasoning
+from the totals it had invented. The template did that: a table with a slot for
+every factor gets every slot filled. So use words, not scores. An analysis that
+says `UNDETERMINED` for likelihood in every row is a good analysis if no row had
+data.
 
-Shallow failure analysis produces a list of scary-sounding risks. Structured failure analysis produces a prioritized list of specific failure modes with severity, detectability, and mitigation. The difference is actionable vs. anxiety-inducing.
+## 1. Name the failure modes
 
-**The invented-number rule.** This lens was measured producing eighteen
-fabricated Probability figures on a codebase with no telemetry, then reasoning
-from the totals it had invented -- scoring far worse than no guidance at all on the
-same task. The template did that, not the model: a table with a slot for every
-factor gets every slot filled. So: never emit a number you could not source, and
-never let a ranking depend on one. An analysis that says `UNDETERMINED` in nine
-rows out of nine is a good analysis if nine rows had no data. Confident
-precision on absent evidence is the failure this lens exists to prevent, and
-the one it is most likely to commit.
+Be specific. Not "the database fails" but "write timeout on the invoices table
+when batch processing overlaps with API traffic".
 
-## When to Use
+## 2. Rate each one
 
-- Reviewing architecture before implementation
-- Evaluating error handling in critical paths
-- Assessing infrastructure and deployment changes
-- Before irreversible decisions (data migrations, public API contracts)
-- When someone says "that won't happen" without analysis
+| Factor | Values | Read it from |
+|---|---|---|
+| **Severity** | high / medium / low | Blast radius. High is data or money loss, a security breach, or a full outage. |
+| **Visibility** | silent / delayed / loud | The log, metric, alert, or reconciliation that would catch it. No such thing means silent. |
+| **Likelihood** | what the source says, or `UNDETERMINED` | Incident history, traffic volume, or error rates, cited. Never "similar systems usually", never how bad it would be. |
 
-## Technique 1: FMEA (Failure Mode and Effects Analysis)
+Order the work by severe and silent first. A database going down is loud. Data
+quietly corrupted for weeks is worse. A sourced likelihood can raise a finding.
+It never lowers one: "unlikely" is not a reason to skip a silent, severe failure.
 
-For each component or decision point:
+## 3. Trace the dependency chain
 
-### Step 1: Identify Failure Modes
+Follow the operation from trigger to result. At each link ask:
 
-What can go wrong? Be specific -- not "the database fails" but "write timeout on the invoices table during peak load when batch processing overlaps with API traffic."
+- What happens if it fails, and what if it is only 10x slower?
+- Is the caller's timeout longer than the downstream timeout, including every
+  downstream retry? If not, the caller gives up while the work continues.
+- Can a retry repeat a side effect?
+- If step 2 of 3 fails, are steps 1 and 3 still consistent?
+- What happens when the link comes back: a queue drain, a reconnect surge, a
+  consistent state?
 
-### Step 2: Rate Each Failure Mode
+Two chain-level failures that a link-by-link reading misses:
 
-Two of the three FMEA factors are derivable from the artifact in front of you.
-One is not. Treat them differently.
+- **Timeouts that don't shrink down the chain.** The gateway gives up while the
+  services below it still hold connections. Pass the remaining deadline along,
+  and cancel downstream work when the caller stops waiting.
+- **Retries at every layer.** Three layers retrying three times is 27 requests.
+  One layer owns retries: the one that knows the failure is transient, the
+  operation is idempotent, and enough of the deadline remains.
 
-| Factor | Scale | Derivable from code/config? | Question |
-|--------|-------|------------------------------|----------|
-| **Severity** | 1-10 | **Yes** -- from blast radius | How bad is the impact when this fails? |
-| **Detectability** | 1-10 | **Yes** -- from whether a log, metric, alert, or reconciliation exists | How hard is it to NOTICE? (10 = silent) |
-| **Probability** | 1-10 | **No** -- needs history or volume data | How likely is this to happen? |
+## 4. Check the fixes people get wrong
 
-**Rule: Probability requires a cited source.** Incident history, traffic volume,
-error-rate data, or a documented prior occurrence -- named, with where you read
-it. If you do not have one, write `UNDETERMINED` and move on. Never infer
-Probability from "similar systems usually", from how plausible the failure feels,
-or from the severity of its consequences.
+- **Write, then publish.** If the process dies between the commit and the
+  publish, what sends the message? Use a transactional outbox, or change data
+  capture from the committed write, with idempotent consumers. Publishing first
+  only reverses the bug: consumers act on a record that may never commit.
+- **Two leaders.** A lock with a TTL is not enough alone: a paused holder can
+  resume after its lock expires. Use fencing tokens checked by the resource
+  itself, or a single writer.
 
-**Rank by Severity x Detectability.** That product is computable from the
-artifact and is what actually orders the work. Do not multiply in a Probability
-you had to invent -- a fabricated factor does not become evidence by being
-multiplied by two real ones.
+## Output
 
-When Probability *is* sourced, say so inline and let it raise a finding's rank.
-It never lowers one: "unlikely" is not a reason to skip a silent, catastrophic
-failure.
+Group by the decision the reader has to make. Leave out empty groups.
 
-### Step 3: Focus on Silent Failures
-
-The most dangerous failures are the ones with HIGH Detectability scores -- failures you won't notice until the damage is done. Prioritize these over dramatic but obvious failures.
-
-A database going down is loud. Data being silently corrupted for weeks is catastrophic.
-
-## Technique 2: Dependency Chain Analysis
-
-### Step 1: Map the Chain
-
-For a given operation, trace every dependency:
-
-```
-User Request -> API Gateway -> Auth -> Handler -> Database -> Queue -> Consumer -> External API
-```
-
-### Step 2: Ask at Each Link
-
-- What happens if this link fails completely?
-- What happens if this link is slow (not failed, just 10x slower)?
-- Is there a timeout? What happens when it fires?
-- Is there retry logic? Can retries cause duplication?
-- Is there a fallback? Is the fallback tested?
-- What happens when this link comes BACK after being down?
-
-### Step 3: Find Cascading Failures
-
-Where does a failure in component A cause component B to fail, which causes C to fail? These cascade chains are where outages come from.
-
-Look for:
-- Missing circuit breakers between services
-- Shared resource contention (connection pools, thread pools)
-- Retry storms that amplify failures
-- Health checks that don't catch degraded states
-
-## Technique 3: Known Failure Patterns
-
-Common failure patterns to check for:
-
-| Pattern | Description | Check |
-|---------|-------------|-------|
-| **Thundering herd** | All retries/reconnects fire simultaneously after an outage | Do retries have jitter? |
-| **Cascading timeout** | Upstream timeout < downstream timeout | Are timeouts configured end-to-end? |
-| **Poison pill** | One bad message kills the consumer repeatedly | Is there dead-letter handling? |
-| **Split brain** | Two components disagree on state | Is there a single source of truth? |
-| **Data inconsistency** | Write succeeds but side-effect fails | Are operations transactional? |
-| **Silent corruption** | Data is wrong but no error is raised | Is there validation on read AND write? |
-| **Unbounded growth** | Queue/table/log grows without limit | Are there retention policies? |
-| **Zombie process** | Process appears alive but isn't doing work | Do health checks verify actual work? |
-| **Clock skew** | Timestamps disagree across services | Are you using server-side timestamps? |
-| **Connection leak** | Connections opened but never closed | Are connections managed with defer/finally? |
-
-## Output Format
-
-Group by the decision the reader has to make, not by a score. A number that
-changes no decision does not belong in the output.
-
-```
-## Failure Analysis
-
+```markdown
 ### Blocks release
-- **[Failure mode]**: [What specifically happens]
-  Severity: X (why) | Detectability: Y (what would or would not catch it)
-  Probability: UNDETERMINED -- no volume or incident data in scope
-  Mitigation: [Specific action]
+- **<failure mode>**: <what happens>. Severity: <why>. Visibility: <what would or
+  would not catch it>. Likelihood: <source, or UNDETERMINED>. Fix: <action>.
 
 ### Ship only with detection added
-- **[Failure mode]**: [What specifically happens]
-  Severity: X (why) | Detectability: Y (what would or would not catch it)
-  Probability: 8 -- INC-482 timeline, this fired twice in the 14:02-14:26 window
-  Mitigation: [Specific action]
+<severe and silent, where the full fix is larger than this release: add the log,
+metric, or reconciliation that makes it loud, then ship>
 
 ### Accept, with the risk stated
-- **[Failure mode]**: [Why it is tolerable and who is accepting it]
-
-### Dependency Chain Risks
-- [Link A -> Link B]: [What breaks and why]
-  Current protection: [What exists] | Gap: [What's missing]
-
-### Patterns Detected
-- [Pattern name]: [Where it exists in the code] -> [Specific fix]
+<why it is tolerable, and who accepts it>
 
 ### What I could not determine
-- [Each unreadable input, and the one artifact that would settle it]
+<each missing input, and the one artifact that would settle it>
 ```
 
-Note the two Probability lines above: one cites a source, the other says
-`UNDETERMINED`. Both are correct outputs. A table where every row carries a
-confident number is the failure state, not the goal -- on a codebase with no
-telemetry, `UNDETERMINED` in every Probability cell is the honest and expected
-result.
-
-## Deeper References
-
-- [failure-fmea.md](failure-fmea.md) -- FMEA deep dive with engineering examples
-- [failure-dependency-chain.md](failure-dependency-chain.md) -- tracing and analyzing dependency chains
-- [failure-known-patterns.md](failure-known-patterns.md) -- known failure patterns by domain
+Report the conclusions through the output contract in SKILL.md.

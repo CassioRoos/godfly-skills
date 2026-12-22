@@ -1,6 +1,6 @@
 ---
 name: morpheus
-description: Give an evidence-backed second opinion on an engineering decision, proposed experiment, design, PR, fix or bug theory. Use for technical tradeoffs and focused reviews.
+description: Give an evidence-backed second opinion on an engineering decision, proposed experiment, design, fix or bug theory. Use to judge one technical claim, tradeoff or decision.
 ---
 
 # Morpheus

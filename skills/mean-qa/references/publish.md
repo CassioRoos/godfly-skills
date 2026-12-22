@@ -89,7 +89,7 @@ exit=0
 - <Things the run could not settle, each with who can answer.>
 
 ### Assumptions
-- <Subagent runs only: assumptions that could change the verdict.>
+- <Assumptions that could change the verdict.>
 
 ### Raw output
 
@@ -124,7 +124,7 @@ Use supported authentication only. Recheck the current head, body and comment ow
 
 GitHub rejects a PR body or comment over 65,536 characters. `scripts/pr-body.py` handles the split and proves nothing was lost.
 
-1. **Upload the screenshots.** Use the repo's uploader, or the `gh image` extension with its default sign-in. Never print, extract or paste a session token. Map each file to its URL:
+1. **Upload the screenshots.** Use the repo's uploader, or the `gh image` extension with its default sign-in if it is installed (`gh extension list`). With neither, keep the images local and say so. Never print, extract or paste a session token. Map each file to its URL:
 
    ```bash
    cd <run-dir>; mkdir -p pr

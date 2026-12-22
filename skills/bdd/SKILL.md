@@ -1,19 +1,19 @@
 ---
 name: bdd
-description: Behaviour-driven development, the method, not the tool. Use whenever the work involves acceptance criteria, examples, scenarios, Gherkin or .feature files, "given when then", example mapping, or deciding what "done" means for a story. Use it to discover rules and examples from a ticket, write scenarios, review scenarios someone else wrote, or decide what to do with a failing or stale scenario.
+description: Behaviour-driven development, the method, not the tool. Use when the work involves acceptance criteria, Given/When/Then scenarios, Gherkin or .feature files, example mapping, or deciding what "done" means for a story. Use it to discover rules and examples from a ticket, write scenarios, review scenarios someone else wrote, or decide what to do with a failing or stale scenario.
 ---
 
 # BDD
 
-Three practices, in this order: discover, write, automate. Conversation beats capture
-beats automation. Gherkin is the output of step two, never the method.
+Discover first, then write. Automation follows the repository's own runner. Gherkin is
+the output of the writing step, never the method.
 
 ## Discover first
 
 - Map the story before writing a single scenario: rules (the acceptance criteria), one
   or more concrete examples under each rule, and questions nobody can answer yet.
-- Stop and ask when a rule has no example or an example has no agreed outcome. Never
-  invent the outcome.
+- When a rule has no example or an example has no agreed outcome, list it under
+  Questions and carry on with the other rules. Never invent the outcome.
 - More than six rules, or a wall of questions, means the story is too big. Split it
   along business lines, never technical ones.
 - Skip scenarios for work everyone already understands. For highly uncertain work,
@@ -21,8 +21,8 @@ beats automation. Gherkin is the output of step two, never the method.
 
 ## Write
 
-- One `Feature` per file, one `Rule:` per acceptance criterion, one scenario per
-  example. Titles differ enough to tell scenarios apart by title alone.
+- One `Feature` per file, one `Rule:` per acceptance criterion when the runner
+  supports it, one scenario per example. Titles differ enough to tell scenarios apart by title alone.
 - Given, When, Then, in that order, once each. One `When`: a single event. Givens are
   all of, and no more than, the context the outcome needs.
 - `Then` is an outcome a reader can check from the text. Never internal state, never
@@ -42,15 +42,17 @@ beats automation. Gherkin is the output of step two, never the method.
   a tautology? Could a different outcome follow from the same givens? Would a product
   owner read it and object to a term?
 - Report each finding as one sentence naming the problem, one on why it matters if
-  needed, and the smallest fix. Say nothing when unsure.
+  needed, and the smallest fix. Put anything you are unsure of under
+  Questions, not findings.
 
 ## Evolve
 
-- A failing scenario means one of three things. A bug: fix the code. The behaviour
-  moved: move the scenario. The behaviour is no longer wanted: delete the scenario
-  and say so.
+- A failing scenario means one of four things. Broken automation: fix the step code,
+  fixture or environment. A bug: fix the code. The behaviour changed on purpose: update
+  the scenario. The behaviour is no longer wanted: propose deleting the scenario.
+- For the last two, cite the ticket, spec or person that changed the behaviour. What the
+  code does now is not evidence of intent. Without a source, leave the scenario alone
+  and raise the question.
 - Refine wording as gaps surface. Automation changes under the scenario, never the
   scenario's words to suit the automation.
 - A renamed concept is renamed in every scenario, or not at all.
-- The spec is not the end of the conversation. When a scenario surprises someone,
-  go back to discover.

@@ -46,5 +46,5 @@ Recommendation: <do X because Y>. Flips if: <Z>.
 Stale: <popular answer that is outdated, one line, or omit>
 ```
 
-Keep the evidence list to what carried the conclusion: at most five entries. Five sources you
-actually read beat fifteen you skimmed.
+Keep the evidence list to what carried the conclusion, plus anything that contradicts it. Five
+sources you actually read beat fifteen you skimmed.
