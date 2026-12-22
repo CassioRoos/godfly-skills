@@ -11,7 +11,7 @@ Before giving a verdict:
 1. **Fetch live PR state**: current head, base, files, commits, PR body, review
    state, checks (`gh pr view/diff/checks`). Stale UI/review summaries are
    routing hints, not truth. If live state can't be fetched, mark this gate
-   `unknown`, label the whole output **unverified-state**, and anchor every
+   `unknown`, say plainly that you could not verify the live PR, and anchor every
    finding to the diff text in hand -- diffs don't go stale the way summaries do.
 2. **Map symptom to culprit path**: the production symptom in plain language,
    the exact query/function/queue/state machine that caused it, and the call

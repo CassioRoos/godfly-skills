@@ -32,7 +32,7 @@ For each link in the chain:
 ### The Slowness Question
 "What happens if this component takes 10x longer than usual?"
 - Does the caller have a timeout?
-- Is the timeout shorter than the downstream timeout? (It should be)
+- Is the caller's timeout longer than the downstream timeout, including every downstream retry? It must be, or the caller gives up while the work continues.
 - What happens when the timeout fires?
 
 ### The Duplication Question
@@ -66,7 +66,7 @@ API Gateway (timeout: 30s)
 
 **Problem:** If the database is slow, all services block for 30s. Gateway timeout fires, but Service A, B, and DB connections remain open. Connection pools exhaust.
 
-**Fix:** Timeouts must decrease down the chain. Gateway: 10s, Service A: 5s, Service B: 2s.
+**Fix:** Timeouts must decrease down the chain. Gateway: 10s, Service A: 5s, Service B: 2s, database statement: 1s. Better, pass the remaining deadline along, and cancel downstream work when the caller gives up.
 
 ### Pattern: Retry Amplification
 
@@ -78,7 +78,7 @@ Client retries 3x
 
 **Problem:** One failure at the service level becomes 3 x 3 x 3 = 27 requests. At scale, this turns a blip into an outage.
 
-**Fix:** Retry at only one level (usually the outermost). Inner layers should fail fast.
+**Fix:** Give one layer ownership of retries: the one that knows the failure is transient, the operation is idempotent and enough of the deadline remains. Every other layer fails fast. Cap total retries with a budget.
 
 ### Pattern: Shared Resource Contention
 

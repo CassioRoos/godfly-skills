@@ -95,7 +95,8 @@ These are the rules that past measured runs broke. They are not optional.
 ## Payments and Distributed-Systems Sweep
 
 At high and critical stakes, answer these before writing, whether or not they
-reach the page. They are where the non-obvious findings live in this codebase.
+reach the page. They are where the non-obvious findings live in systems that
+move money or data.
 
 - **Idempotency.** Can a retry, redelivery, or double-click move money twice?
   Is the dedup key actually written by the production path?

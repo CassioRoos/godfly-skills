@@ -1,101 +1,60 @@
-# Analysis of Competing Hypotheses
+# Competing Alternatives
 
-Don't pick the first plausible approach. Map the full solution space. Evaluate each against evidence. Find the one that best explains all the constraints.
+Map the realistic options and test each one against the evidence. The aim is to
+find what rules an option out, not to collect support for the favorite.
 
-## Core Principle
+## Steps
 
-The CIA developed ACH because analysts kept falling for confirmation bias -- finding evidence that supported their first hypothesis and ignoring the rest. The same happens in engineering. You think of an approach, find reasons it works, and stop looking. ACH forces you to consider ALL plausible approaches and evaluate them against ALL evidence.
+1. **List the options before rating any.** Include the user's proposal, doing
+   nothing or the simplest version, and reuse of something that already exists.
+   Add an option the user hasn't raised if a credible one exists. Options must
+   differ in kind: "React with Redux vs React with Zustand" is one option with
+   two variations. Two real options beat five padded ones.
+2. **List the evidence.** Hard requirements, soft requirements, existing
+   architecture, team skill and time, operating cost, scale, and the known
+   failure modes of each option.
+3. **Rate one row at a time, across all options.** Rating a whole option at once
+   lets the first or favorite option collect generous scores.
+4. **Eliminate, then differentiate.** A hard requirement an option cannot meet
+   removes it, however well it does elsewhere. Then look only at the rows where
+   the remaining options differ. A row where every option scores the same
+   decides nothing.
+5. **Name the unknowns that could change the answer**, with the cheapest check
+   for each.
 
-## When to Use
+Ratings: `++` strongly supports, `+` supports, `o` neutral, `-` contradicts,
+`--` strongly contradicts, `?` unknown. Every `++` and `--` needs a cited
+source. Without one, write `?`. Count contradictions, not supports.
 
-- Choosing between architectures, frameworks, or libraries
-- When "the obvious choice" hasn't been compared to alternatives
-- When team members disagree on approach
-- When the user needs counterpoints to their proposed solution
-- When a technology bet has limited reversibility
+## Example: syncing data from third-party systems
 
-## The Process
+| Evidence | Polling | Webhooks | Change data capture |
+|---|---|---|---|
+| Hard: no access to the third party's database | ++ | + | -- |
+| Updates visible within seconds | -- | ++ | ++ |
+| Delivery guaranteed | + | - | ++ |
+| 1,000 integrations | - | + | ++ |
 
-### Step 1: List All Plausible Hypotheses
+The hard requirement eliminates change data capture despite its strong column.
+Between the other two, freshness and scale favor webhooks, and delivery favors
+polling. Recommendation: webhooks with idempotent processing, plus a slow
+reconciliation poll that catches missed deliveries.
 
-Generate 3-5 genuinely different approaches. Not strawmen -- real alternatives that a competent engineer might choose.
+## Report
 
-Rules:
-- Each must be a REAL approach (used in production somewhere)
-- Include the user's proposed approach
-- Include at least one approach the user probably hasn't considered
-- Include the "do nothing" or "simplest possible" option
+```markdown
+### Options
+1. [Option]: [one line]. Precedent: [cited, or "none found"]
 
-### Step 2: List All Evidence
-
-Gather evidence from all available sources:
-- Requirements and constraints
-- Codebase patterns and existing architecture
-- Team capabilities and timeline
-- Performance requirements and scale targets
-- Real-world usage data from similar systems
-- Known failure modes of each approach
-
-### Step 3: Build the Diagnostic Matrix
-
-| Evidence | Approach A | Approach B | Approach C |
-|----------|-----------|-----------|-----------|
-| [constraint 1] | ++ | - | + |
-| [constraint 2] | - | ++ | + |
-| [constraint 3] | + | + | -- |
-
-Ratings: `++` strongly supports, `+` supports, `o` neutral, `-` contradicts, `--` strongly contradicts
-
-### Step 4: Analyze
-
-- Which approach has the fewest contradictions? (More diagnostic than counting supports)
-- Which evidence is most diagnostic? (Differentiates between approaches)
-- What evidence is MISSING that would be decisive?
-
-### Step 5: Present Findings
-
-```
-## Competing Hypotheses Analysis
-
-### Approaches Considered
-1. [Approach]: [1-line description] -- used by [real example]
-2. [Approach]: [1-line description] -- used by [real example]
-3. [Approach]: [1-line description] -- used by [real example]
-
-### Diagnostic Matrix
-[The evidence table]
-
-### Most Diagnostic Evidence
-- [Evidence that most differentiates the approaches]
+### What Decides It
+- [Evidence that separates the options, with its source]
 
 ### Recommendation
-[Approach X] best fits the evidence because [specific reasons].
-[Approach Y] would be better IF [specific condition changes].
+[Option X], because [reasons]. Choose [Option Y] instead if [condition].
 
-### What Would Change This
-- If [condition], switch to [Approach Y]
-- Missing evidence: [what we'd need to be more confident]
+### Unknown
+- [Gap] -> [cheapest check]
 ```
 
-## Key Insight: Disconfirming Evidence
-
-The most diagnostic evidence is DISCONFIRMING evidence -- evidence that rules OUT an approach. Finding one strong contradiction is more valuable than finding five weak supports.
-
-When building the matrix, pay special attention to:
-- Hard constraints that eliminate approaches entirely
-- Evidence that contradicts the "favorite" approach
-- Evidence that supports the "least popular" approach
-
-## Avoiding Common Traps
-
-| Trap | How to avoid |
-|------|-------------|
-| **Anchoring** on the first approach | Always generate the full list BEFORE evaluating |
-| **Strawman** alternatives | Each alternative must be one a competent engineer would actually choose |
-| **Confirmation bias** | Count contradictions, not supports |
-| **Missing the simple option** | Always include "do nothing" or "simplest possible" |
-| **Ignoring context** | Team skill, timeline, and existing code are valid evidence |
-
-## Detailed Technique
-
-Read [alternatives-matrix.md](alternatives-matrix.md)
+Include the matrix only when it changes what the reader does next. A precedent
+is a system you can cite. Never fill that slot from a general impression.

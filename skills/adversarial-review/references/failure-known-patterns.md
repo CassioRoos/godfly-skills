@@ -8,8 +8,8 @@ When reviewing a system, check for these patterns. Each has been responsible for
 
 ### Write-Then-Publish (No Transaction)
 **Pattern:** Write to database, then publish to queue. If publish fails, database has a record the rest of the system doesn't know about.
-**Check:** Are database writes and message publishes in the same transaction boundary?
-**Fix:** Outbox pattern, or transactional outbox, or publish-then-write with idempotent consumer.
+**Check:** If the process dies between the commit and the publish, what sends the message?
+**Fix:** Transactional outbox, or change data capture from the committed write, with idempotent consumers. Publishing first only reverses the bug: consumers act on a record that may never commit.
 
 ### Read-Modify-Write Race
 **Pattern:** Read a value, modify it in code, write it back. Two concurrent requests read the same value, both modify, last write wins.
@@ -43,7 +43,7 @@ When reviewing a system, check for these patterns. Each has been responsible for
 ### Split Brain
 **Pattern:** Two instances think they're the leader. Both process the same work, causing duplicates.
 **Check:** Is leader election reliable? What happens during network partition?
-**Fix:** Fencing tokens, distributed locks with TTL, single-writer principle.
+**Fix:** Fencing tokens checked by the resource itself, or a single writer. A lock with a TTL is not enough alone: a paused holder can resume after its lock expires.
 
 ### Thundering Herd
 **Pattern:** After an outage, all clients reconnect or retry simultaneously. The surge overwhelms the recovering service.
