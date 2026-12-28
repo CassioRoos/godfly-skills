@@ -16,7 +16,7 @@ Evidence is the deliverable. A claim with no captured artifact is not reported a
 
 - MeanQA is the single independent checker. It runs as one agent and never launches other agents.
 - It runs at most 2 rounds per change.
-- Skip it when the change only touches tests, docs or CI. Report `skipped: no logic change`.
+- Skip it when the change only touches docs or CI. A test-only change gets it. Report `skipped: no logic change`.
 - Re-run it on a new push only when the push changes logic. Otherwise keep the existing report pinned to its SHA. Add one line naming the new head and why no re-run was needed.
 
 ## The flow
