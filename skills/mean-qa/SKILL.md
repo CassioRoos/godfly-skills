@@ -7,6 +7,13 @@ description: Design or run a QA campaign, verify a browser flow or staging build
 
 Preserve local proof for every campaign. A QA request alone authorizes neither fixes nor publication. For a requested summary of existing proof, inspect that run without starting another. For a new review, start fresh. Reuse or replay previous cases only when explicitly requested.
 
+## Scope and limits
+
+- MeanQA is the single independent checker. It runs as one agent and never launches other agents.
+- It runs at most 2 rounds per change.
+- Skip it when the change only touches docs or CI. A test-only change gets it. Report `skipped: no logic change`.
+- Re-run it on a new push only when the push changes logic, and then review the new head from scratch. Otherwise keep the existing report pinned to its SHA. Record the new head and why no re-run was needed.
+
 ## Start before probing
 
 Honor the requested artifact location. Otherwise use the project under test. Before tests or service probes, create the run and read back the returned PROOF.md.

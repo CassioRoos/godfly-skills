@@ -5,7 +5,7 @@
 Resolve each fact in this order: repo config, then discovery, then one specific question. A guessed value tests the wrong thing and returns a confident green.
 
 1. **Target.** A PR, a commit, the current diff, or a flow the user named. For anything but a flow, read the actual diff.
-2. **Head SHA.** Pin every case to the running build. A push makes the old report stale. Mark it `stale — ran on <old sha>`. Do not automatically replay the old cases.
+2. **Head SHA.** Pin every case to the running build. A push that changes logic makes the old report stale. Mark it `stale — ran on <old sha>`. Do not automatically replay the old cases. After any other push, keep the report pinned to its SHA and record the new head.
 3. **Environment class.** `local`, `preview`, `staging`, `production`, or `unknown` (treated as production).
 4. **URL.** Read it from the repo: dev scripts, framework config, `.env`, README. Never assume a port. For a PR, find the preview deploy in the checks or bot comments.
 5. **Prove the running build is the head SHA.**
@@ -19,8 +19,8 @@ If the running build is not the head SHA, stop and say so.
 ## 2. Check the harness before the first case
 
 1. **The port is yours.** Before a port-forward, check nothing else listens there (`lsof -iTCP:<port> -sTCP:LISTEN`). After it starts, confirm it bound.
-2. **The identity is right.** In the browser, confirm the logged-in user. Wrong account or logged out: stop and ask.
-3. **Files can be written.** Save one throwaway screenshot and one response into the run directory, then list them. A refused path is found now, not after twenty captures.
+2. **The identity is right.** For a browser-visible change, confirm the logged-in user. Wrong account or logged out: stop and ask.
+3. **Files can be written.** Save one throwaway response into the run directory, then list it. For a browser-visible change, save one throwaway screenshot too. A refused path is found now, not after twenty captures. A backend-only run skips the whole browser branch (the identity check, the screenshot and section 5).
 4. **CI on the head SHA ran what it claims.** Read the step logs, not only the check status. A step that prints "no files matched" or "skipped" passed without testing.
 
 If the target is unreachable, distinguish a network problem from missing access, a service outage or a stale context using available diagnostics. Report any unresolved prerequisite. Do not infer a credential failure from connectivity alone.
@@ -102,12 +102,8 @@ Record missing prerequisites as blocked. Mark optional skipped cases not run and
 
 ## 6. Regression gates
 
-Run the project's own gates on the head SHA: typecheck, lint, unit tests, build, and the tests of the modules that import the changed code. Use an isolated checkout if another agent is editing the working tree. Delegate only when authorized. Record each gate as a case: command, pass count, exit code, and the log excerpt of any failure. Name pre-existing failures as pre-existing, with the main-branch run that shows them.
+Run the project's own gates yourself on the head SHA: typecheck, lint, unit tests, build, and the tests of the modules that import the changed code. Use an isolated checkout if another agent is editing the working tree. Record each gate as a case: command, pass count, exit code, and the log excerpt of any failure. Name pre-existing failures as pre-existing, with the main-branch run that shows them.
 
 ## 7. After the merge
 
 When post-merge testing is requested and authorized, add an `After merge` section pinned to the merge SHA and the deployed version. Re-run the must-run cases there, and watch what the merge triggered (deploy, sync, migrations) until it settles.
-
-## 8. Parallel agents
-
-When parallel execution is authorized, assign disjoint case IDs and separate `cases/` folders. Give each agent its scope and safety limits. Never share credentials in a brief. Merge their rows into one PROOF.md in ID order.
